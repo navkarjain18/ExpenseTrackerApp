@@ -11,6 +11,8 @@ import kotlinx.coroutines.launch
 import org.example.expenses.domain.usecase.ManageBudgetUseCase
 import org.example.expenses.domain.usecase.ManageCurrencyUseCase
 
+import org.example.expenses.domain.usecase.SeedDataUseCase
+
 /**
  * State for Settings Screen.
  */
@@ -24,7 +26,8 @@ data class SettingsState(
  */
 class SettingsViewModel(
     private val manageBudgetUseCase: ManageBudgetUseCase,
-    private val manageCurrencyUseCase: ManageCurrencyUseCase
+    private val manageCurrencyUseCase: ManageCurrencyUseCase,
+    private val seedDataUseCase: SeedDataUseCase
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(SettingsState())
@@ -60,6 +63,12 @@ class SettingsViewModel(
         viewModelScope.launch {
             manageCurrencyUseCase.setCurrency(symbol)
             // State updates via Flow
+        }
+    }
+
+    fun generateSampleData() {
+        viewModelScope.launch {
+            seedDataUseCase()
         }
     }
 }

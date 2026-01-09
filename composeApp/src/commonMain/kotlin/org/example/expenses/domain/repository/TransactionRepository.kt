@@ -15,6 +15,8 @@ interface TransactionRepository {
     fun getTotalIncome(): Flow<Double>
     fun getSpendingByCategory(): Flow<List<CategorySpending>>
     fun getSpendingByCategory(startDate: Long, endDate: Long): Flow<List<CategorySpending>>
+    fun getDailySpending(startDate: Long, endDate: Long): Flow<List<org.example.expenses.domain.model.DailySpending>>
+    suspend fun seedSampleData()
 }
 
 data class CategorySpending(

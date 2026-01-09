@@ -35,23 +35,23 @@ fun SettingsScreen(
     val state by viewModel.state.collectAsState()
     val currencies = listOf("$", "€", "₹", "£", "¥")
 
-    NeonBackground {
+    Box(modifier = Modifier.fillMaxSize()) {
         Scaffold(
-            containerColor = Color.Transparent,
-            topBar = {
-                TopAppBar(
-                    title = { Text("Settings", color = NeonColors.TextPrimary) },
-                    colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent)
-                )
-            }
+            containerColor = Color.Transparent
         ) { innerPadding ->
             LazyColumn(
                 modifier = Modifier
                     .padding(innerPadding)
                     .fillMaxSize()
-                    .padding(24.dp),
+                    .padding(horizontal = 24.dp),
                 verticalArrangement = Arrangement.spacedBy(24.dp)
             ) {
+                item {
+                    org.example.expenses.presentation.components.NeonScreenHeader(
+                        title = "Settings"
+                    )
+                }
+
                 // Budget Section
                 item {
                     SettingsBudgetSection(
@@ -69,6 +69,17 @@ fun SettingsScreen(
                         currencies = currencies,
                         onCurrencySelected = viewModel::onCurrencyChange
                     )
+                }
+
+                // Debug Section
+                item {
+                    SettingsDebugSection(
+                        onGenerateSampleData = viewModel::generateSampleData
+                    )
+                }
+
+                item {
+                    Spacer(modifier = Modifier.height(100.dp))
                 }
             }
         }
@@ -154,6 +165,31 @@ private fun SettingsCurrencySection(
                     )
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun SettingsDebugSection(
+    onGenerateSampleData: () -> Unit
+) {
+    Text(
+        "Debug Options",
+        color = NeonColors.TextSecondary,
+        style = MaterialTheme.typography.titleMedium,
+        modifier = Modifier.padding(bottom = 8.dp)
+    )
+    GlassCard {
+         Button(
+            onClick = onGenerateSampleData,
+            modifier = Modifier.fillMaxWidth().height(50.dp),
+             colors = ButtonDefaults.buttonColors(
+                containerColor = NeonColors.NeonPink,
+                contentColor = Color.White
+            ),
+            shape = RoundedCornerShape(12.dp)
+        ) {
+            Text("Generate 30 Days Sample Data", fontWeight = FontWeight.Bold)
         }
     }
 }

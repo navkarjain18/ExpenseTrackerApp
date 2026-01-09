@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -56,50 +57,32 @@ fun AddTransactionScreen(
         }
     }
 
-    NeonBackground {
+    Box(modifier = Modifier.fillMaxSize()) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .statusBarsPadding()
         ) {
-                TopAppBar(
-                    title = { Text(if (transactionId != null) "Edit Transaction" else "Add Transaction", color = NeonColors.TextPrimary) },
-                    navigationIcon = {
-                        IconButton(onClick = onNavigateBack) {
-                            Icon(
-                                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                                contentDescription = "Back",
-                                tint = Color.White
-                            )
-                        }
-                    },
-                    actions = {
-                        if (transactionId != null) {
-                            IconButton(onClick = { 
-                                showDeleteDialog = true
-                            }) {
-                                Icon(
-                                    imageVector = Icons.Default.Delete,
-                                    contentDescription = "Delete",
-                                    tint = NeonColors.NeonPink
-                                )
-                            }
-                        }
-                    },
-                    colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent)
-                )
-
             LazyColumn(
                 modifier = Modifier
-                    .weight(1f)
-                    .padding(horizontal = 24.dp),
+                    .weight(1f),
                 verticalArrangement = Arrangement.spacedBy(32.dp)
             ) {
+                item {
+                    org.example.expenses.presentation.components.NeonScreenHeader(
+                        title = if (transactionId != null) "Edit Transaction" else "Add Transaction",
+                        onBackClick = onNavigateBack,
+                        actionIcon = if (transactionId != null) Icons.Default.Delete else null,
+                        onActionClick = if (transactionId != null) { { showDeleteDialog = true } } else null,
+                        modifier = Modifier.padding(horizontal = 8.dp) // Header already has some padding
+                    )
+                }
+
                 item {
                     TransactionAmountInput(
                         amount = state.amount,
                         currency = currency,
-                        onAmountChange = viewModel::onAmountChange
+                        onAmountChange = viewModel::onAmountChange,
+                        modifier = Modifier.padding(horizontal = 24.dp)
                     )
                 }
 
@@ -113,8 +96,13 @@ fun AddTransactionScreen(
                 item {
                     TransactionNoteInput(
                         note = state.note,
-                        onNoteChange = viewModel::onNoteChange
+                        onNoteChange = viewModel::onNoteChange,
+                        modifier = Modifier.padding(horizontal = 24.dp)
                     )
+                }
+
+                item {
+                    Spacer(modifier = Modifier.height(16.dp))
                 }
             }
             
@@ -122,6 +110,7 @@ fun AddTransactionScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(24.dp)
+                    .navigationBarsPadding()
                     .imePadding() // Adjust for keyboard
             ) {
                 TransactionSaveButton(
@@ -151,9 +140,10 @@ fun AddTransactionScreen(
 private fun TransactionAmountInput(
     amount: String,
     currency: String,
-    onAmountChange: (String) -> Unit
+    onAmountChange: (String) -> Unit,
+    modifier: Modifier = Modifier
 ) {
-     Column(horizontalAlignment = Alignment.CenterHorizontally) {
+     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = modifier) {
         Text("Amount", color = NeonColors.TextSecondary, fontSize = 14.sp)
         OutlinedTextField(
             value = amount,
@@ -191,9 +181,10 @@ private fun TransactionAmountInput(
 @Composable
 private fun TransactionNoteInput(
     note: String,
-    onNoteChange: (String) -> Unit
+    onNoteChange: (String) -> Unit,
+    modifier: Modifier = Modifier
 ) {
-    GlassCard {
+    GlassCard(modifier = modifier) {
         OutlinedTextField(
             value = note,
             onValueChange = onNoteChange,

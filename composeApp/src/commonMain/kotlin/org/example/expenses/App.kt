@@ -10,24 +10,39 @@ import org.example.expenses.presentation.screens.add_transaction.AddTransactionS
 import org.example.expenses.presentation.navigation.Route
 import org.koin.compose.KoinContext
 
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import org.example.expenses.presentation.components.NeonBackground
+
 @Composable
 fun App() {
     MaterialTheme {
         KoinContext {
-            val navController = rememberNavController()
-            NavHost(navController = navController, startDestination = "main_graph") {
-                composable("main_graph") {
-                    org.example.expenses.presentation.screens.main.MainScreen(rootNavController = navController)
-                }
+            NeonBackground {
+                val navController = rememberNavController()
+                NavHost(
+                    navController = navController, 
+                    startDestination = "main_graph",
+                    enterTransition = { slideInHorizontally { it } + fadeIn() },
+                    exitTransition = { slideOutHorizontally { -it } + fadeOut() },
+                    popEnterTransition = { slideInHorizontally { -it } + fadeIn() },
+                    popExitTransition = { slideOutHorizontally { it } + fadeOut() }
+                ) {
+                    composable("main_graph") {
+                        org.example.expenses.presentation.screens.main.MainScreen(rootNavController = navController)
+                    }
 
-                composable<Route.AddTransaction> { backStackEntry ->
-                    val args = backStackEntry.toRoute<Route.AddTransaction>()
-                    AddTransactionScreen(
-                        transactionId = args.transactionId,
-                        onNavigateBack = {
-                            navController.popBackStack()
-                        }
-                    )
+                    composable<Route.AddTransaction> { backStackEntry ->
+                        val args = backStackEntry.toRoute<Route.AddTransaction>()
+                        AddTransactionScreen(
+                            transactionId = args.transactionId,
+                            onNavigateBack = {
+                                navController.popBackStack()
+                            }
+                        )
+                    }
                 }
             }
         }

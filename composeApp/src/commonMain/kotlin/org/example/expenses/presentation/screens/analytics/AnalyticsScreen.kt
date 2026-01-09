@@ -53,37 +53,74 @@ fun AnalyticsScreen(
     val spendingByCategory by viewModel.spendingByCategory.collectAsState()
 
     val currency by viewModel.currency.collectAsState()
+    val spendingTrend by viewModel.spendingTrend.collectAsState()
 
-    NeonBackground {
-        Box(modifier = Modifier.fillMaxSize()) {
-            LazyColumn(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(horizontal = 16.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(24.dp)
-            ) {
-                // Header
-                item {
-                    AnalyticsHeader()
-                }
+    Box(modifier = Modifier.fillMaxSize()) {
+        LazyColumn(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(horizontal = 16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(24.dp)
+        ) {
+            // Header
+            item {
+                org.example.expenses.presentation.components.NeonScreenHeader(
+                    title = "Analytics",
+                    onBackClick = onNavigateBack
+                )
+            }
 
-                // Time Range Selector
-                item {
-                    val selectedRange by viewModel.selectedRange.collectAsState()
-                    TimeRangeSelector(
-                        selectedRange = selectedRange,
-                        onRangeSelected = viewModel::onRangeSelected
-                    )
+            // Time Range Selector
+            item {
+                val selectedRange by viewModel.selectedRange.collectAsState()
+                TimeRangeSelector(
+                    selectedRange = selectedRange,
+                    onRangeSelected = viewModel::onRangeSelected
+                )
+            }
+
+                // Trend Chart
+                if (spendingTrend.isNotEmpty()) {
+                    item {
+                         org.example.expenses.presentation.components.GlassCard {
+                             Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                                 Text("Spending Trend", color = NeonColors.TextSecondary)
+                                 org.example.expenses.presentation.components.NeonBarChart(
+                                     data = spendingTrend,
+                                     modifier = Modifier.fillMaxWidth().height(180.dp)
+                                 )
+                             }
+                         }
+                    }
+                    
+                    // Daily Average Card
+                    item {
+                        // Simple approximation: Total / days. Or just use the average of the trend data?
+                        // If trend data is daily spending, then average(trend) is daily average.
+                        val avg = if (spendingTrend.isNotEmpty()) spendingTrend.map { it.amount }.average() else 0.0
+                        org.example.expenses.presentation.components.DailyAverageCard(
+                            dailyAverage = avg,
+                            currencySymbol = currency,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
                 }
 
                 if (spendingByCategory.isNotEmpty()) {
                     item {
                         val total = spendingByCategory.sumOf { it.total }
-                        SpendingDistributionChart(
-                            total = total,
-                            currency = currency
-                        )
+                        org.example.expenses.presentation.components.GlassCard {
+                             Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                                 Text("Spending Distribution", color = NeonColors.TextSecondary)
+                                 org.example.expenses.presentation.components.NeonPieChart(
+                                     data = spendingByCategory,
+                                     total = total,
+                                     currency = currency,
+                                     modifier = Modifier.fillMaxWidth()
+                                 )
+                             }
+                        }
                     }
 
                     items(spendingByCategory) { item ->
@@ -106,23 +143,8 @@ fun AnalyticsScreen(
             }
         }
     }
-}
 
-@Composable
-private fun AnalyticsHeader() {
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(top = 48.dp, bottom = 16.dp),
-        contentAlignment = Alignment.Center
-    ) {
-        Text(
-            "Analytics",
-            style = MaterialTheme.typography.titleLarge,
-            color = NeonColors.TextPrimary
-        )
-    }
-}
+
 
 @Composable
 private fun TimeRangeSelector(
@@ -160,27 +182,7 @@ private fun TimeRangeSelector(
     }
 }
 
-@Composable
-private fun SpendingDistributionChart(
-    total: Double,
-    currency: String
-) {
-    GlassCard {
-        Column(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            Text("Spending Distribution", color = NeonColors.TextSecondary)
-            NeonCircularChart(
-                progress = 1f, 
-                size = 180.dp, 
-                centerText = total.formatCurrency(currency),
-                subText = "Total"
-            )
-        }
-    }
-}
+
 
 @Composable
 private fun CategorySpendingItem(
@@ -188,20 +190,35 @@ private fun CategorySpendingItem(
     currency: String
 ) {
     GlassCard(cornerRadius = 12.dp) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Text(
-                item.categoryName,
-                color = NeonColors.TextPrimary,
-                fontWeight = FontWeight.Bold
-            )
-            Text(
-                item.total.formatCurrency(currency),
-                color = NeonColors.NeonPink,
-                fontWeight = FontWeight.Bold
-            )
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Text(
+                    item.categoryName,
+                    color = NeonColors.TextPrimary,
+                    fontWeight = FontWeight.Bold
+                )
+                Text(
+                    item.total.formatCurrency(currency),
+                    color = NeonColors.NeonPink,
+                    fontWeight = FontWeight.Bold
+                )
+            }
+            // Visual Progress Bar (assuming max is relative to total for context, but here just a full bar looks generic. 
+            // Better to pass 'percent' if possible, but let's just make a nice gradient line decoration for now)
+             Box(
+               modifier = Modifier
+                   .fillMaxWidth()
+                   .height(4.dp)
+                   .clip(RoundedCornerShape(2.dp))
+                   .background(
+                       brush = androidx.compose.ui.graphics.Brush.horizontalGradient(
+                           colors = listOf(NeonColors.NeonPurple, NeonColors.NeonCyan)
+                       )
+                   )
+           )
         }
     }
 }

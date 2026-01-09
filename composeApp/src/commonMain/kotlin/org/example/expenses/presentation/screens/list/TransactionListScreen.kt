@@ -58,26 +58,24 @@ fun TransactionListScreen(
     val currency by viewModel.currency.collectAsState()
     var transactionToDelete by remember { mutableStateOf<Transaction?>(null) }
 
-    NeonBackground {
+    Box(modifier = Modifier.fillMaxSize()) {
         Scaffold(
-            containerColor = Color.Transparent,
-            topBar = {
-            TopAppBar(
-                title = { Text("All Transactions", color = NeonColors.TextPrimary) },
-                navigationIcon = {},
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = NeonColors.Background)
-            )
-        }
-    ) { innerPadding ->
-        Column(
-            modifier = Modifier
-                .padding(innerPadding)
-                .fillMaxSize()
-                .padding(16.dp)
-        ) {
+            containerColor = Color.Transparent
+        ) { innerPadding ->
             LazyColumn(
+                modifier = Modifier
+                    .padding(innerPadding)
+                    .fillMaxSize()
+                    .padding(horizontal = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
+                item {
+                    org.example.expenses.presentation.components.NeonScreenHeader(
+                        title = "All Transactions",
+                        onBackClick = onNavigateBack
+                    )
+                }
+
                 items(transactions, key = { it.id }) { transaction ->
                      SwipeableTransactionItem(
                         transaction = transaction,
@@ -97,7 +95,6 @@ fun TransactionListScreen(
                     onDismiss = { transactionToDelete = null }
                 )
             }
-        }
         }
     }
 }

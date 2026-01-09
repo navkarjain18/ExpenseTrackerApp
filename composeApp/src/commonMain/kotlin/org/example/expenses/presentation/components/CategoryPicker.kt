@@ -37,16 +37,19 @@ fun CategoryPicker(
     selectedCategory: String,
     onCategorySelected: (String) -> Unit
 ) {
-    var showCustomDialog by remember { mutableStateOf(false) }
-
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        Text("Category", color = NeonColors.TextSecondary, style = MaterialTheme.typography.labelLarge)
+        Text(
+            "Category", 
+            color = NeonColors.TextSecondary, 
+            style = MaterialTheme.typography.labelLarge,
+            modifier = Modifier.padding(horizontal = 24.dp)
+        )
         
         LazyRow(
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            contentPadding = PaddingValues(horizontal = 4.dp)
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
+            contentPadding = PaddingValues(horizontal = 24.dp)
         ) {
-            items(DefaultCategory.values()) { category ->
+            items(DefaultCategory.entries) { category ->
                 CategoryChip(
                     label = category.label,
                     icon = category.icon,
@@ -56,8 +59,7 @@ fun CategoryPicker(
             }
         }
     }
-
-    }
+}
 
 
 @Composable

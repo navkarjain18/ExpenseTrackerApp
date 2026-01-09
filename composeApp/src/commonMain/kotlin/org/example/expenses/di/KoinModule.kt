@@ -32,14 +32,16 @@ val sharedModule = module {
     single { org.example.expenses.domain.usecase.GetSpendingByCategoryUseCase(get()) }
     single { org.example.expenses.domain.usecase.ManageBudgetUseCase(get()) }
     single { org.example.expenses.domain.usecase.ManageCurrencyUseCase(get()) }
-
+    single { org.example.expenses.domain.usecase.GetDailySpendingUseCase(get()) }
+    single { org.example.expenses.domain.usecase.SeedDataUseCase(get()) }
+    
     // ViewModels
     // Note: We will update ViewModels to inject these UseCases in the next steps.
     viewModel { HomeViewModel(get(), get(), get(), get(), get()) }
     viewModel { AddTransactionViewModel(get(), get(), get(), get(), get()) }
-    viewModel { AnalyticsViewModel(get(), get()) }
+    viewModel { AnalyticsViewModel(get(), get(), get()) }
     viewModel { TransactionListViewModel(get(), get(), get()) }
-    viewModel { org.example.expenses.presentation.screens.settings.SettingsViewModel(get(), get()) }
+    viewModel { org.example.expenses.presentation.screens.settings.SettingsViewModel(get(), get(), get()) }
 }
 
 fun initKoin(config: (org.koin.core.KoinApplication.() -> Unit)? = null) {

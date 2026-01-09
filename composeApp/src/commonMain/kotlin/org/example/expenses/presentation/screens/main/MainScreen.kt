@@ -37,7 +37,11 @@ fun MainScreen(
             NavHost(
                 navController = tabNavController, 
                 startDestination = Route.Home,
-                modifier = Modifier.fillMaxSize()
+                modifier = Modifier.fillMaxSize(),
+                enterTransition = { androidx.compose.animation.fadeIn() + androidx.compose.animation.slideInHorizontally { it / 2 } },
+                exitTransition = { androidx.compose.animation.fadeOut() + androidx.compose.animation.slideOutHorizontally { -it / 2 } },
+                popEnterTransition = { androidx.compose.animation.fadeIn() + androidx.compose.animation.slideInHorizontally { -it / 2 } },
+                popExitTransition = { androidx.compose.animation.fadeOut() + androidx.compose.animation.slideOutHorizontally { it / 2 } }
             ) {
                 composable<Route.Home> {
                    HomeScreen(

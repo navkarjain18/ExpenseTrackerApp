@@ -12,33 +12,35 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material.icons.automirrored.filled.List
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.foundation.layout.offset
-
+import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.NavigationBarItemDefaults
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontWeight
@@ -47,21 +49,55 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.example.expenses.domain.model.Transaction
 import org.example.expenses.domain.model.TransactionType
-import androidx.compose.ui.graphics.Path
-import androidx.compose.material.icons.filled.List
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Warning
-import androidx.compose.material.icons.filled.Star
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.automirrored.filled.List
-import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.foundation.layout.offset
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.TextButton
-
 import org.example.expenses.presentation.theme.NeonColors
+
+
+@Composable
+fun NeonScreenHeader(
+    title: String,
+    onBackClick: (() -> Unit)? = null,
+    actionIcon: androidx.compose.ui.graphics.vector.ImageVector? = null,
+    onActionClick: (() -> Unit)? = null,
+    modifier: Modifier = Modifier
+) {
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .statusBarsPadding()
+            .padding(horizontal = 16.dp, vertical = 8.dp)
+            .height(56.dp)
+    ) {
+        if (onBackClick != null) {
+            IconButton(
+                onClick = onBackClick,
+                modifier = Modifier.align(Alignment.CenterStart)
+            ) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                    contentDescription = "Back",
+                    tint = Color.White
+                )
+            }
+        }
+
+        Text(
+            text = title,
+            modifier = Modifier.align(Alignment.Center),
+            style = MaterialTheme.typography.titleLarge,
+            color = NeonColors.TextPrimary,
+            fontWeight = FontWeight.Bold
+        )
+
+        if (actionIcon != null && onActionClick != null) {
+            IconButton(
+                onClick = onActionClick,
+                modifier = Modifier.align(Alignment.CenterEnd)
+            ) {
+                Icon(actionIcon, contentDescription = null, tint = NeonColors.NeonPink)
+            }
+        }
+    }
+}
 
 
 /**
@@ -100,13 +136,13 @@ fun NeonDeleteDialog(
 }
 
 
-
 @Composable
 fun NeonBackground(content: @Composable () -> Unit) {
     Box(modifier = Modifier.fillMaxSize().background(NeonColors.Background)) {
         // Abstract Glow 1
         Canvas(modifier = Modifier.fillMaxSize()) {
-            val centerOffset = androidx.compose.ui.geometry.Offset(size.width * 0.8f, size.height * 0.1f)
+            val centerOffset =
+                androidx.compose.ui.geometry.Offset(size.width * 0.8f, size.height * 0.1f)
             drawCircle(
                 brush = Brush.radialGradient(
                     colors = listOf(NeonColors.NeonPurple.copy(alpha = 0.2f), Color.Transparent),
@@ -130,7 +166,7 @@ fun NeonBackground(content: @Composable () -> Unit) {
                 radius = size.width * 0.9f
             )
         }
-        
+
         content()
     }
 }
@@ -176,7 +212,7 @@ fun NeonCircularChart(
     ) {
         Canvas(modifier = Modifier.fillMaxSize()) {
             val strokeWidth = 24.dp.toPx()
-            
+
             // Background Ring
             drawArc(
                 color = NeonColors.SurfaceGlass,
@@ -185,7 +221,7 @@ fun NeonCircularChart(
                 useCenter = false,
                 style = Stroke(width = strokeWidth, cap = StrokeCap.Round)
             )
-            
+
             // Progress Arc
             drawArc(
                 brush = Brush.sweepGradient(
@@ -197,7 +233,7 @@ fun NeonCircularChart(
                 style = Stroke(width = strokeWidth, cap = StrokeCap.Round)
             )
         }
-        
+
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
                 text = centerText,
@@ -226,9 +262,9 @@ fun NeonTransactionItem(
 ) {
     val isExpense = transaction.type == TransactionType.EXPENSE
     val color = if (isExpense) NeonColors.NeonPink else NeonColors.NeonGreen
-    
+
     // Resolve Category Icon
-    val categoryIcon = DefaultCategory.entries.find { it.label == transaction.categoryName }?.icon 
+    val categoryIcon = DefaultCategory.entries.find { it.label == transaction.categoryName }?.icon
         ?: if (isExpense) Icons.Default.Info else Icons.Default.Add // Fallback
 
     GlassCard(modifier = modifier, cornerRadius = 16.dp, containerColor = backgroundColor) {
@@ -238,7 +274,7 @@ fun NeonTransactionItem(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Row(
-                verticalAlignment = Alignment.CenterVertically, 
+                verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(16.dp),
                 modifier = Modifier.weight(1f) // Take available space
             ) {
@@ -261,22 +297,22 @@ fun NeonTransactionItem(
 
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(
-                        transaction.categoryName, 
-                        color = NeonColors.TextPrimary, 
+                        transaction.categoryName,
+                        color = NeonColors.TextPrimary,
                         fontWeight = FontWeight.SemiBold,
                         style = MaterialTheme.typography.bodyLarge,
                         maxLines = 1,
                         overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                     )
                     Text(
-                        transaction.date.toString().take(10), 
-                        color = NeonColors.TextSecondary, 
+                        transaction.date.toString().take(10),
+                        color = NeonColors.TextSecondary,
                         style = MaterialTheme.typography.labelMedium
                     )
                     if (!transaction.note.isNullOrBlank()) {
-                         Text(
-                            transaction.note, 
-                            color = NeonColors.TextSecondary.copy(alpha = 0.7f), 
+                        Text(
+                            transaction.note,
+                            color = NeonColors.TextSecondary.copy(alpha = 0.7f),
                             style = MaterialTheme.typography.bodySmall,
                             maxLines = 1,
                             overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
@@ -284,10 +320,13 @@ fun NeonTransactionItem(
                     }
                 }
             }
-            
+
             Spacer(modifier = Modifier.width(8.dp))
 
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
                 Text(
                     text = "${if (isExpense) "-" else "+"}$currencySymbol${transaction.amount}",
                     color = color,
@@ -295,7 +334,7 @@ fun NeonTransactionItem(
                     style = MaterialTheme.typography.titleMedium,
                     maxLines = 1
                 )
-                
+
                 // Edit Icon Button
                 IconButton(
                     onClick = onEditClick,
@@ -341,31 +380,32 @@ fun NeonBottomBar(
                 val fabSize = 76.dp.toPx()
                 val fabRadius = fabSize / 2
                 val gap = 2.dp.toPx() // EXACT 2dp gap requested
-                
+
                 val holeRadius = fabRadius + gap
                 val shoulderRadius = 12.dp.toPx() // Smooth transition radius
-                
-                val holeCenterY = 12.dp.toPx() // Corresponds to FAB center at offset -30dp (12dp from top)
-                
+
+                val holeCenterY =
+                    12.dp.toPx() // Corresponds to FAB center at offset -30dp (12dp from top)
+
                 // Tangent Math: Find the horizontal distance for the shoulder circle center
                 // We have a Triangle formed by: ShoulderCenter, HoleCenter, and (ShoulderCenter projected on Y)
                 // Hypotenuse = holeRadius + shoulderRadius
                 // Height diff = |shoulderCenterY - holeCenterY|. ShoulderCenterY is just shoulderRadius (since tangent to y=0)
                 // Base = x distance
-                
+
                 val yDiff = shoulderRadius - holeCenterY
                 val hypotenuse = holeRadius + shoulderRadius
                 val xDist = kotlin.math.sqrt(hypotenuse * hypotenuse - yDiff * yDiff)
-                
+
                 val center = size.width / 2
-                
+
                 moveTo(0f, 0f)
-                
+
                 // 1. Line to start of Left Shoulder
                 lineTo(center - xDist, 0f)
-                
+
                 val totalWidthHalved = holeRadius + shoulderRadius
-                
+
                 lineTo(center - totalWidthHalved, 0f)
 
                 // Left Shoulder
@@ -380,7 +420,7 @@ fun NeonBottomBar(
                     sweepAngleDegrees = 90f,
                     forceMoveTo = false
                 )
-                
+
                 // Hole Arc (Concave)
                 arcTo(
                     rect = androidx.compose.ui.geometry.Rect(
@@ -393,7 +433,7 @@ fun NeonBottomBar(
                     sweepAngleDegrees = -180f, // Counter-clockwise for the "Cup"
                     forceMoveTo = false
                 )
-                
+
                 // Right Shoulder (Convex)
                 arcTo(
                     rect = androidx.compose.ui.geometry.Rect(
@@ -423,7 +463,7 @@ fun NeonBottomBar(
                     )
                 )
             )
-            
+
             // Draw Gradient Border...
             drawPath(
                 path = path,
@@ -444,43 +484,39 @@ fun NeonBottomBar(
                 .height(90.dp)
                 .align(Alignment.BottomCenter)
                 .padding(horizontal = 16.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
+            horizontalArrangement = Arrangement.SpaceEvenly,
             verticalAlignment = Alignment.CenterVertically
         ) {
             // Left Group
-            Row(horizontalArrangement = Arrangement.spacedBy(32.dp)) {
-                // Home with Dot Indicator
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    IconButton(onClick = onNavigateHome) {
-                        Icon(
-                            imageVector = Icons.Default.Home,
-                            contentDescription = "Home",
-                            tint = if (currentRoute?.contains("Home") == true) NeonColors.NeonCyan else NeonColors.TextSecondary
-                        )
-                    }
-                    if (currentRoute?.contains("Home") == true) {
-                        // Dot removed per user feedback
-                    }
+            Row(horizontalArrangement = Arrangement.SpaceEvenly) {
+                // Home
+                IconButton(onClick = onNavigateHome) {
+                    Icon(
+                        imageVector = Icons.Default.Home,
+                        contentDescription = "Home",
+                        tint = if (currentRoute?.contains("Home") == true) NeonColors.NeonCyan else NeonColors.TextSecondary
+                    )
                 }
+
 
                 // Wallet
                 IconButton(onClick = onNavigateWallet) {
                     Icon(
-                        imageVector = Icons.AutoMirrored.Filled.List, 
+                        imageVector = Icons.AutoMirrored.Filled.List,
                         contentDescription = "Wallet",
                         tint = if (currentRoute?.contains("TransactionList") == true) NeonColors.NeonCyan else NeonColors.TextSecondary
                     )
                 }
             }
 
-            Spacer(modifier = Modifier.width(90.dp))
+            Spacer(modifier = Modifier.width(82.dp))
 
             // Right Group
-            Row(horizontalArrangement = Arrangement.spacedBy(32.dp)) {
+            Row(horizontalArrangement = Arrangement.SpaceEvenly) {
                 // Analytics
                 IconButton(onClick = onNavigateAnalytics) {
                     Icon(
-                        imageVector = Icons.Default.Info, 
+                        imageVector = Icons.Default.Info,
                         contentDescription = "Analytics",
                         tint = if (currentRoute?.contains("Analytics") == true) NeonColors.NeonCyan else NeonColors.TextSecondary
                     )
@@ -502,7 +538,7 @@ fun NeonBottomBar(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .offset(y = (-30).dp)
-                .size(76.dp) 
+                .size(76.dp)
                 .clip(CircleShape)
                 .background(
                     brush = Brush.linearGradient(
@@ -513,7 +549,7 @@ fun NeonBottomBar(
             contentAlignment = Alignment.Center
         ) {
             // No Borders, just clean gradient + subtle inner light
-             Box(
+            Box(
                 modifier = Modifier
                     .fillMaxSize()
                     .background(
@@ -523,22 +559,22 @@ fun NeonBottomBar(
                             radius = 100f
                         )
                     )
-             )
-            
+            )
+
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(
-                    "New", 
-                    color = Color.Black, 
-                    fontWeight = FontWeight.Bold, 
+                    "New",
+                    color = Color.Black,
+                    fontWeight = FontWeight.Bold,
                     style = MaterialTheme.typography.labelMedium,
-                     fontSize = 12.sp
+                    fontSize = 12.sp
                 )
                 Text(
-                    "Expense", 
-                    color = Color.Black, 
-                    fontWeight = FontWeight.Bold, 
+                    "Expense",
+                    color = Color.Black,
+                    fontWeight = FontWeight.Bold,
                     style = MaterialTheme.typography.labelMedium,
-                     fontSize = 12.sp
+                    fontSize = 12.sp
                 )
             }
         }
@@ -557,52 +593,56 @@ fun BudgetCard(
 
     GlassCard(modifier = modifier, cornerRadius = 24.dp) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-           Row(
-               modifier = Modifier.fillMaxWidth(),
-               horizontalArrangement = Arrangement.SpaceBetween,
-               verticalAlignment = Alignment.CenterVertically
-           ) {
-               Text("Monthly Budget", color = NeonColors.TextSecondary, style = MaterialTheme.typography.bodyMedium)
-               Icon(
-                   imageVector = Icons.Default.Warning, // Delete/Edit
-                   contentDescription = "Edit",
-                   tint = NeonColors.TextSecondary,
-                   modifier = Modifier.size(16.dp)
-               )
-           }
-           
-           Text(
-               text = "$currencySymbol${remaining.toInt()} left",
-               color = NeonColors.TextPrimary,
-               style = MaterialTheme.typography.headlineMedium,
-               fontWeight = FontWeight.Bold
-           )
-           
-           // Progress Bar
-           Box(
-               modifier = Modifier
-                   .fillMaxWidth()
-                   .height(8.dp)
-                   .clip(RoundedCornerShape(4.dp))
-                   .background(Color.DarkGray.copy(alpha = 0.5f))
-           ) {
-               Box(
-                   modifier = Modifier
-                       .fillMaxWidth(progress)
-                       .fillMaxSize()
-                       .background(
-                           brush = Brush.horizontalGradient(
-                               colors = listOf(NeonColors.NeonCyan, NeonColors.NeonBlue)
-                           )
-                       )
-               )
-           }
-           
-           Text(
-               text = "Progress: $currencySymbol${spentAmount.toInt()} of $currencySymbol${budgetAmount.toInt()}",
-               color = NeonColors.TextSecondary,
-               style = MaterialTheme.typography.labelSmall
-           )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    "Monthly Budget",
+                    color = NeonColors.TextSecondary,
+                    style = MaterialTheme.typography.bodyMedium
+                )
+                Icon(
+                    imageVector = Icons.Default.Warning, // Delete/Edit
+                    contentDescription = "Edit",
+                    tint = NeonColors.TextSecondary,
+                    modifier = Modifier.size(16.dp)
+                )
+            }
+
+            Text(
+                text = "$currencySymbol${remaining.toInt()} left",
+                color = NeonColors.TextPrimary,
+                style = MaterialTheme.typography.headlineMedium,
+                fontWeight = FontWeight.Bold
+            )
+
+            // Progress Bar
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(8.dp)
+                    .clip(RoundedCornerShape(4.dp))
+                    .background(Color.DarkGray.copy(alpha = 0.5f))
+            ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth(progress)
+                        .fillMaxSize()
+                        .background(
+                            brush = Brush.horizontalGradient(
+                                colors = listOf(NeonColors.NeonCyan, NeonColors.NeonBlue)
+                            )
+                        )
+                )
+            }
+
+            Text(
+                text = "Progress: $currencySymbol${spentAmount.toInt()} of $currencySymbol${budgetAmount.toInt()}",
+                color = NeonColors.TextSecondary,
+                style = MaterialTheme.typography.labelSmall
+            )
         }
     }
 }
@@ -616,44 +656,48 @@ fun DailyAverageCard(
     GlassCard(modifier = modifier, cornerRadius = 24.dp) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(
-               modifier = Modifier.fillMaxWidth(),
-               horizontalArrangement = Arrangement.SpaceBetween,
-               verticalAlignment = Alignment.CenterVertically
-           ) {
-               Text("Daily Average", color = NeonColors.TextSecondary, style = MaterialTheme.typography.bodyMedium)
-               Icon(
-                   imageVector = Icons.Default.Info, 
-                   contentDescription = "Daily Average",
-                   tint = NeonColors.NeonBlue,
-                   modifier = Modifier.size(20.dp)
-               )
-           }
-           
-            Text(
-               text = "$currencySymbol${dailyAverage.toInt()}",
-               color = NeonColors.TextPrimary,
-               style = MaterialTheme.typography.headlineMedium,
-               fontWeight = FontWeight.Bold
-           )
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    "Daily Average",
+                    color = NeonColors.TextSecondary,
+                    style = MaterialTheme.typography.bodyMedium
+                )
+                Icon(
+                    imageVector = Icons.Default.Info,
+                    contentDescription = "Daily Average",
+                    tint = NeonColors.NeonBlue,
+                    modifier = Modifier.size(20.dp)
+                )
+            }
 
-             // Visual Line
-           Box(
-               modifier = Modifier
-                   .fillMaxWidth()
-                   .height(4.dp)
-                   .clip(RoundedCornerShape(2.dp))
-                   .background(
-                       brush = Brush.horizontalGradient(
-                           colors = listOf(NeonColors.NeonBlue, NeonColors.NeonCyan)
-                       )
-                   )
-           )
-           
-           Text(
-               text = "Spent per day (approx)",
-               color = NeonColors.TextSecondary,
-               style = MaterialTheme.typography.labelSmall
-           )
+            Text(
+                text = "$currencySymbol${dailyAverage.toInt()}",
+                color = NeonColors.TextPrimary,
+                style = MaterialTheme.typography.headlineMedium,
+                fontWeight = FontWeight.Bold
+            )
+
+            // Visual Line
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(4.dp)
+                    .clip(RoundedCornerShape(2.dp))
+                    .background(
+                        brush = Brush.horizontalGradient(
+                            colors = listOf(NeonColors.NeonBlue, NeonColors.NeonCyan)
+                        )
+                    )
+            )
+
+            Text(
+                text = "Spent per day (approx)",
+                color = NeonColors.TextSecondary,
+                style = MaterialTheme.typography.labelSmall
+            )
         }
     }
 }

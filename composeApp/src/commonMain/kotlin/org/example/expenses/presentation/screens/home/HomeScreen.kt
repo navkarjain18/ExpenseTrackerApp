@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -70,10 +71,9 @@ fun HomeScreen(
     val budget by viewModel.budget.collectAsState()
     val currency by viewModel.currency.collectAsState()
 
-    NeonCircuitBackground {
+    Box(modifier = Modifier.fillMaxSize()) {
         Scaffold(
-            containerColor = Color.Transparent,
-            topBar = { HomeTopBar() }
+            containerColor = Color.Transparent
         ) { innerPadding ->
             // Single Scrollable Column for Whole UI
             LazyColumn(
@@ -84,6 +84,10 @@ fun HomeScreen(
                 verticalArrangement = Arrangement.spacedBy(24.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
+                item {
+                    HomeTopBar()
+                }
+
                 item {
                     MonthlySpendCard(
                         totalExpense = totalExpense ?: 0.0,
@@ -132,7 +136,8 @@ fun HomeScreen(
 private fun HomeTopBar() {
     Row(
         modifier = Modifier.fillMaxWidth()
-            .padding(horizontal = 24.dp, vertical = 50.dp),
+            .statusBarsPadding()
+            .padding(horizontal = 24.dp, vertical = 16.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {

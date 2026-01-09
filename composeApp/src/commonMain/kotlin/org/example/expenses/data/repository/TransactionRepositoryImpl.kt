@@ -9,6 +9,11 @@ import org.example.expenses.domain.model.Transaction
 import org.example.expenses.domain.model.TransactionType
 import org.example.expenses.domain.repository.CategorySpending
 import org.example.expenses.domain.repository.TransactionRepository
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
+import org.example.expenses.domain.model.DailySpending
+import kotlin.math.roundToInt
+import kotlin.time.Duration.Companion.days
 
 class TransactionRepositoryImpl(
     private val dao: TransactionDao
@@ -69,6 +74,50 @@ class TransactionRepositoryImpl(
                     total = tuple.total
                 )
             }
+        }
+    }
+
+    override fun getDailySpending(startDate: Long, endDate: Long): Flow<List<DailySpending>> {
+        return dao.getTransactionsByDateRange(startDate, endDate).map { entities ->
+            entities
+                .filter { it.type == TransactionType.EXPENSE.name }
+                .groupBy { 
+                    Instant.fromEpochMilliseconds(it.date)
+                        .toLocalDateTime(TimeZone.currentSystemDefault())
+                        .date 
+                }
+                .map { (date, transactions) ->
+                    DailySpending(
+                        date = date,
+                        amount = transactions.sumOf { it.amount }
+                    )
+                }
+                .sortedBy { it.date }
+        }
+    }
+
+    override suspend fun seedSampleData() {
+        val categories = listOf("Food", "Transport", "Entertainment", "Shopping", "Bills", "Health")
+        val random = kotlin.random.Random
+        val now = kotlinx.datetime.Clock.System.now()
+        
+        repeat(30) {
+            val daysAgo = random.nextInt(0, 14)
+            val date = now.minus(daysAgo.days)
+            
+            val type = if (random.nextDouble() > 0.8) TransactionType.INCOME else TransactionType.EXPENSE
+            val category = if (type == TransactionType.INCOME) "Salary" else categories.random()
+            val amount = if (type == TransactionType.INCOME) random.nextDouble(1000.0, 5000.0) else random.nextDouble(10.0, 200.0)
+            
+            val transaction = Transaction(
+                id = 0,
+                amount = amount.roundToInt().toDouble(),
+                categoryName = category,
+                note = "Sample Data",
+                date = date,
+                type = type
+            )
+            addTransaction(transaction)
         }
     }
 
