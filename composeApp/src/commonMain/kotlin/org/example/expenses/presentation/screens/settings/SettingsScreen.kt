@@ -18,6 +18,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.example.expenses.presentation.components.GlassCard
 import org.example.expenses.presentation.components.NeonBackground
+import org.example.expenses.presentation.components.NeonDeleteDialog
 import org.example.expenses.presentation.theme.NeonColors
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.annotation.KoinExperimentalAPI
@@ -33,6 +34,7 @@ fun SettingsScreen(
     viewModel: SettingsViewModel = koinViewModel()
 ) {
     val state by viewModel.state.collectAsState()
+    var showResetDialog by remember { mutableStateOf(false) }
     val currencies = listOf("$", "€", "₹", "£", "¥")
 
     Box(modifier = Modifier.fillMaxSize()) {
@@ -71,9 +73,10 @@ fun SettingsScreen(
                     )
                 }
 
-                // Debug Section
+                // Data Management Section
                 item {
-                    SettingsDebugSection(
+                    SettingsDataManagementSection(
+                        onResetData = { showResetDialog = true },
                         onGenerateSampleData = viewModel::generateSampleData
                     )
                 }
@@ -82,6 +85,18 @@ fun SettingsScreen(
                     Spacer(modifier = Modifier.height(100.dp))
                 }
             }
+        }
+
+        if (showResetDialog) {
+            NeonDeleteDialog(
+                title = "Reset All Data?",
+                text = "This will permanently delete all your transactions. This action cannot be undone.",
+                onConfirm = {
+                    viewModel.resetData()
+                    showResetDialog = false
+                },
+                onDismiss = { showResetDialog = false }
+            )
         }
     }
 }
@@ -170,26 +185,43 @@ private fun SettingsCurrencySection(
 }
 
 @Composable
-private fun SettingsDebugSection(
+private fun SettingsDataManagementSection(
+    onResetData: () -> Unit,
     onGenerateSampleData: () -> Unit
 ) {
     Text(
-        "Debug Options",
+        "Data Management",
         color = NeonColors.TextSecondary,
         style = MaterialTheme.typography.titleMedium,
         modifier = Modifier.padding(bottom = 8.dp)
     )
     GlassCard {
-         Button(
-            onClick = onGenerateSampleData,
-            modifier = Modifier.fillMaxWidth().height(50.dp),
-             colors = ButtonDefaults.buttonColors(
-                containerColor = NeonColors.NeonPink,
-                contentColor = Color.White
-            ),
-            shape = RoundedCornerShape(12.dp)
-        ) {
-            Text("Generate 30 Days Sample Data", fontWeight = FontWeight.Bold)
+        Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            Button(
+                onClick = onGenerateSampleData,
+                modifier = Modifier.fillMaxWidth().height(50.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = NeonColors.NeonPurple.copy(alpha = 0.2f),
+                    contentColor = NeonColors.NeonPurple
+                ),
+                shape = RoundedCornerShape(12.dp),
+                border = androidx.compose.foundation.BorderStroke(1.dp, NeonColors.NeonPurple.copy(alpha = 0.5f))
+            ) {
+                Text("Generate Sample Data", fontWeight = FontWeight.Bold)
+            }
+
+            Button(
+                onClick = onResetData,
+                modifier = Modifier.fillMaxWidth().height(50.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = NeonColors.NeonPink.copy(alpha = 0.2f),
+                    contentColor = NeonColors.NeonPink
+                ),
+                shape = RoundedCornerShape(12.dp),
+                border = androidx.compose.foundation.BorderStroke(1.dp, NeonColors.NeonPink.copy(alpha = 0.5f))
+            ) {
+                Text("Reset All Data", fontWeight = FontWeight.Bold)
+            }
         }
     }
 }

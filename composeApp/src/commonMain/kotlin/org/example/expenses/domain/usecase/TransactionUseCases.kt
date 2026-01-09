@@ -74,3 +74,10 @@ class GetSpendingByCategoryUseCase(private val repository: TransactionRepository
         }
     }
 }
+
+/**
+ * Use case to delete all transactions.
+ */
+class DeleteAllTransactionsUseCase(private val repository: TransactionRepository) {
+    suspend operator fun invoke() = repository.deleteAllTransactions()
+}

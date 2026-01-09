@@ -67,7 +67,7 @@ fun AnalyticsScreen(
             item {
                 org.example.expenses.presentation.components.NeonScreenHeader(
                     title = "Analytics",
-                    onBackClick = onNavigateBack
+                    onBackClick = null
                 )
             }
 

@@ -215,7 +215,7 @@ private fun MonthlySpendCard(
 
             NeonCircularChart(
                 progress = progress,
-                size = 120.dp,
+                chartSize = 120.dp,
                 centerText = "$percentage%",
                 subText = "of Limit"
             )

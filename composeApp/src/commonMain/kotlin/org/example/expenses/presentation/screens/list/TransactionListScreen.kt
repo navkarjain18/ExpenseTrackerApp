@@ -21,6 +21,7 @@ import org.example.expenses.presentation.components.NeonTransactionItem
 import org.example.expenses.presentation.theme.NeonColors
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.SwipeToDismissBox
 import androidx.compose.material3.SwipeToDismissBoxValue
@@ -67,12 +68,13 @@ fun TransactionListScreen(
                     .padding(innerPadding)
                     .fillMaxSize()
                     .padding(horizontal = 16.dp),
+                contentPadding = PaddingValues(bottom = 100.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 item {
                     org.example.expenses.presentation.components.NeonScreenHeader(
                         title = "All Transactions",
-                        onBackClick = onNavigateBack
+                        onBackClick = null
                     )
                 }
 

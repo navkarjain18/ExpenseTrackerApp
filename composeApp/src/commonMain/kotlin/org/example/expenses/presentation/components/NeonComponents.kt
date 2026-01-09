@@ -202,16 +202,25 @@ fun GlassCard(
 fun NeonCircularChart(
     progress: Float, // 0.0 to 1.0
     modifier: Modifier = Modifier,
-    size: Dp = 180.dp,
+    chartSize: Dp = 180.dp,
     centerText: String = "",
     subText: String = ""
 ) {
     Box(
-        modifier = modifier.size(size),
+        modifier = modifier.size(chartSize),
         contentAlignment = Alignment.Center
     ) {
         Canvas(modifier = Modifier.fillMaxSize()) {
             val strokeWidth = 24.dp.toPx()
+            val canvasSize = size // This is now DrawScope.size
+            val diameter = minOf(canvasSize.width, canvasSize.height) - strokeWidth
+            val rect = androidx.compose.ui.geometry.Rect(
+                offset = androidx.compose.ui.geometry.Offset(
+                    (canvasSize.width - diameter) / 2f,
+                    (canvasSize.height - diameter) / 2f
+                ),
+                size = androidx.compose.ui.geometry.Size(diameter, diameter)
+            )
 
             // Background Ring
             drawArc(
@@ -219,6 +228,8 @@ fun NeonCircularChart(
                 startAngle = 0f,
                 sweepAngle = 360f,
                 useCenter = false,
+                topLeft = rect.topLeft,
+                size = rect.size,
                 style = Stroke(width = strokeWidth, cap = StrokeCap.Round)
             )
 
@@ -230,6 +241,8 @@ fun NeonCircularChart(
                 startAngle = -90f,
                 sweepAngle = 360 * progress,
                 useCenter = false,
+                topLeft = rect.topLeft,
+                size = rect.size,
                 style = Stroke(width = strokeWidth, cap = StrokeCap.Round)
             )
         }
@@ -295,7 +308,10 @@ fun NeonTransactionItem(
                     )
                 }
 
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                    modifier = Modifier.weight(1f)
+                ) {
                     Text(
                         transaction.categoryName,
                         color = NeonColors.TextPrimary,
@@ -327,12 +343,22 @@ fun NeonTransactionItem(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
+                val formattedAmount = try {
+                    val amount = transaction.amount.toDouble()
+                    // Simple manual rounding for KMP if String.format isn't available
+                    val rounded = (amount * 100).toLong() / 100.0
+                    rounded.toString()
+                } catch (e: Exception) {
+                    transaction.amount.toString()
+                }
+
                 Text(
-                    text = "${if (isExpense) "-" else "+"}$currencySymbol${transaction.amount}",
+                    text = "${if (isExpense) "-" else "+"}$currencySymbol$formattedAmount",
                     color = color,
                     fontWeight = FontWeight.Bold,
                     style = MaterialTheme.typography.titleMedium,
-                    maxLines = 1
+                    maxLines = 1,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                 )
 
                 // Edit Icon Button
@@ -488,49 +514,48 @@ fun NeonBottomBar(
             verticalAlignment = Alignment.CenterVertically
         ) {
             // Left Group
-            Row(horizontalArrangement = Arrangement.SpaceEvenly) {
-                // Home
-                IconButton(onClick = onNavigateHome) {
-                    Icon(
-                        imageVector = Icons.Default.Home,
-                        contentDescription = "Home",
-                        tint = if (currentRoute?.contains("Home") == true) NeonColors.NeonCyan else NeonColors.TextSecondary
-                    )
-                }
 
-
-                // Wallet
-                IconButton(onClick = onNavigateWallet) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Filled.List,
-                        contentDescription = "Wallet",
-                        tint = if (currentRoute?.contains("TransactionList") == true) NeonColors.NeonCyan else NeonColors.TextSecondary
-                    )
-                }
+            // Home
+            IconButton(onClick = onNavigateHome) {
+                Icon(
+                    imageVector = Icons.Default.Home,
+                    contentDescription = "Home",
+                    tint = if (currentRoute?.contains("Home") == true) NeonColors.NeonCyan else NeonColors.TextSecondary
+                )
             }
 
-            Spacer(modifier = Modifier.width(82.dp))
+
+            // Wallet
+            IconButton(onClick = onNavigateWallet) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.List,
+                    contentDescription = "Wallet",
+                    tint = if (currentRoute?.contains("TransactionList") == true) NeonColors.NeonCyan else NeonColors.TextSecondary
+                )
+            }
+
+
+            Spacer(modifier = Modifier.width(80.dp))
 
             // Right Group
-            Row(horizontalArrangement = Arrangement.SpaceEvenly) {
-                // Analytics
-                IconButton(onClick = onNavigateAnalytics) {
-                    Icon(
-                        imageVector = Icons.Default.Info,
-                        contentDescription = "Analytics",
-                        tint = if (currentRoute?.contains("Analytics") == true) NeonColors.NeonCyan else NeonColors.TextSecondary
-                    )
-                }
-
-                // Settings
-                IconButton(onClick = onNavigateSettings) {
-                    Icon(
-                        imageVector = Icons.Default.Settings,
-                        contentDescription = "Settings",
-                        tint = if (currentRoute?.contains("Settings") == true) NeonColors.NeonCyan else NeonColors.TextSecondary
-                    )
-                }
+            // Analytics
+            IconButton(onClick = onNavigateAnalytics) {
+                Icon(
+                    imageVector = Icons.Default.Info,
+                    contentDescription = "Analytics",
+                    tint = if (currentRoute?.contains("Analytics") == true) NeonColors.NeonCyan else NeonColors.TextSecondary
+                )
             }
+
+            // Settings
+            IconButton(onClick = onNavigateSettings) {
+                Icon(
+                    imageVector = Icons.Default.Settings,
+                    contentDescription = "Settings",
+                    tint = if (currentRoute?.contains("Settings") == true) NeonColors.NeonCyan else NeonColors.TextSecondary
+                )
+            }
+
         }
 
         // Central Glowing FAB - Clean & Borderless

@@ -40,6 +40,9 @@ interface TransactionDao {
 
     @Query("SELECT categoryName, SUM(amount) as total FROM transactions WHERE type = 'EXPENSE' AND date >= :startDate AND date <= :endDate GROUP BY categoryName")
     fun getSpendingByCategoryInDateRange(startDate: Long, endDate: Long): Flow<List<CategorySpendingTuple>>
+
+    @Query("DELETE FROM transactions")
+    suspend fun deleteAll()
 }
 
 data class CategorySpendingTuple(

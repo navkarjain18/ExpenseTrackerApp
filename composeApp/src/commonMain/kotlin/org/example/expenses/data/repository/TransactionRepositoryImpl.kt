@@ -121,6 +121,10 @@ class TransactionRepositoryImpl(
         }
     }
 
+    override suspend fun deleteAllTransactions() {
+        dao.deleteAll()
+    }
+
     private fun TransactionEntity.toDomain(): Transaction {
         return Transaction(
             id = id,

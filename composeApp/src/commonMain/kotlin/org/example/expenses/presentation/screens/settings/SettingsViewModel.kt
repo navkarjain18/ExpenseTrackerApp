@@ -12,6 +12,7 @@ import org.example.expenses.domain.usecase.ManageBudgetUseCase
 import org.example.expenses.domain.usecase.ManageCurrencyUseCase
 
 import org.example.expenses.domain.usecase.SeedDataUseCase
+import org.example.expenses.domain.usecase.DeleteAllTransactionsUseCase
 
 /**
  * State for Settings Screen.
@@ -27,7 +28,8 @@ data class SettingsState(
 class SettingsViewModel(
     private val manageBudgetUseCase: ManageBudgetUseCase,
     private val manageCurrencyUseCase: ManageCurrencyUseCase,
-    private val seedDataUseCase: SeedDataUseCase
+    private val seedDataUseCase: SeedDataUseCase,
+    private val deleteAllTransactionsUseCase: DeleteAllTransactionsUseCase
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(SettingsState())
@@ -69,6 +71,12 @@ class SettingsViewModel(
     fun generateSampleData() {
         viewModelScope.launch {
             seedDataUseCase()
+        }
+    }
+
+    fun resetData() {
+        viewModelScope.launch {
+            deleteAllTransactionsUseCase()
         }
     }
 }
