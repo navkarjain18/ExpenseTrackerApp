@@ -31,6 +31,13 @@ import org.example.expenses.presentation.theme.NeonColors
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.annotation.KoinExperimentalAPI
 
+/**
+ * Screen for Adding or Editing a transaction.
+ *
+ * @param transactionId ID of transaction to edit, or null for new.
+ * @param onNavigateBack Action to go back.
+ * @param viewModel Injected VM.
+ */
 @OptIn(ExperimentalMaterial3Api::class, KoinExperimentalAPI::class)
 @Composable
 fun AddTransactionScreen(
@@ -87,11 +94,6 @@ fun AddTransactionScreen(
                     .padding(horizontal = 24.dp),
                 verticalArrangement = Arrangement.spacedBy(32.dp)
             ) {
-                // 2. Type Selector (Segmented Control)
-                // 2. Type Selector Removed (Expense Only)
-                // item { ... }
-
-                // 3. Amount Display
                 item {
                      Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Text("Amount", color = NeonColors.TextSecondary, fontSize = 14.sp)
@@ -128,7 +130,6 @@ fun AddTransactionScreen(
                     }
                 }
 
-                // 4. Category Picker
                 item {
                     CategoryPicker(
                         selectedCategory = state.category,
@@ -136,7 +137,6 @@ fun AddTransactionScreen(
                     )
                 }
 
-                // 5. Note Input
                 item {
                     GlassCard {
                         OutlinedTextField(
@@ -158,7 +158,6 @@ fun AddTransactionScreen(
                 }
             }
             
-            // 6. Save Button (Floating at bottom)
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -187,26 +186,12 @@ fun AddTransactionScreen(
             }
 
             if (showDeleteDialog) {
-                AlertDialog(
-                    onDismissRequest = { showDeleteDialog = false },
-                    title = { Text("Delete Transaction?", color = NeonColors.TextPrimary) },
-                    text = { Text("Are you sure you want to delete this transaction?", color = NeonColors.TextSecondary) },
-                    confirmButton = {
-                        TextButton(onClick = { 
-                            showDeleteDialog = false
-                            viewModel.deleteTransaction { onNavigateBack() }
-                        }) {
-                            Text("Delete", color = NeonColors.NeonPink)
-                        }
+                org.example.expenses.presentation.components.NeonDeleteDialog(
+                    onConfirm = {
+                        showDeleteDialog = false
+                        viewModel.deleteTransaction { onNavigateBack() }
                     },
-                    dismissButton = {
-                         TextButton(onClick = { showDeleteDialog = false }) {
-                            Text("Cancel", color = NeonColors.NeonCyan)
-                        }
-                    },
-                    containerColor = NeonColors.Surface,
-                    textContentColor = NeonColors.TextSecondary,
-                    titleContentColor = NeonColors.TextPrimary
+                    onDismiss = { showDeleteDialog = false }
                 )
             }
         }

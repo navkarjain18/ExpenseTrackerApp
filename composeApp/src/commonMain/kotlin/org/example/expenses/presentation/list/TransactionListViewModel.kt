@@ -7,23 +7,38 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import org.example.expenses.domain.model.Transaction
-import org.example.expenses.domain.repository.TransactionRepository
+import org.example.expenses.domain.usecase.DeleteTransactionUseCase
+import org.example.expenses.domain.usecase.GetAllTransactionsUseCase
+import org.example.expenses.domain.usecase.ManageCurrencyUseCase
 
-import org.example.expenses.data.repository.SettingsRepository
-
+/**
+ * ViewModel for the All Transactions list screen.
+ * Handles deleting transactions and observing legal list.
+ */
 class TransactionListViewModel(
-    private val repository: TransactionRepository,
-    settingsRepository: SettingsRepository
+    private val getAllTransactionsUseCase: GetAllTransactionsUseCase,
+    private val deleteTransactionUseCase: DeleteTransactionUseCase,
+    private val manageCurrencyUseCase: ManageCurrencyUseCase
 ) : ViewModel() {
-    val currency: StateFlow<String> = settingsRepository.getCurrency()
+
+    /**
+     * User's selected currency.
+     */
+    val currency: StateFlow<String> = manageCurrencyUseCase.getCurrency()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), "$")
 
-    val transactions: StateFlow<List<Transaction>> = repository.getAllTransactions()
+    /**
+     * Full list of transactions.
+     */
+    val transactions: StateFlow<List<Transaction>> = getAllTransactionsUseCase()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
+    /**
+     * Delete a transaction.
+     */
     fun deleteTransaction(transaction: Transaction) {
         viewModelScope.launch {
-            repository.deleteTransaction(transaction)
+            deleteTransactionUseCase(transaction)
         }
     }
 }

@@ -1,5 +1,5 @@
-package org.example.expenses.presentation.add_transaction
 
+package org.example.expenses.presentation.add_transaction
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -11,8 +11,15 @@ import kotlinx.coroutines.launch
 import kotlinx.datetime.Clock
 import org.example.expenses.domain.model.Transaction
 import org.example.expenses.domain.model.TransactionType
-import org.example.expenses.domain.repository.TransactionRepository
+import org.example.expenses.domain.usecase.AddTransactionUseCase
+import org.example.expenses.domain.usecase.DeleteTransactionUseCase
+import org.example.expenses.domain.usecase.GetTransactionByIdUseCase
+import org.example.expenses.domain.usecase.ManageCurrencyUseCase
+import org.example.expenses.domain.usecase.UpdateTransactionUseCase
 
+/**
+ * State class for Add/Edit Transaction screen.
+ */
 data class AddTransactionState(
     val id: Long? = null,
     val amount: String = "",
@@ -21,19 +28,32 @@ data class AddTransactionState(
     val category: String = ""
 )
 
+/**
+ * ViewModel for Add/Edit Transaction screen.
+ * Handles validation and interacts with Domain UseCases.
+ */
 class AddTransactionViewModel(
-    private val repository: TransactionRepository,
-    private val settingsRepository: org.example.expenses.data.repository.SettingsRepository
+    private val addTransactionUseCase: AddTransactionUseCase,
+    private val updateTransactionUseCase: UpdateTransactionUseCase,
+    private val deleteTransactionUseCase: DeleteTransactionUseCase,
+    private val getTransactionByIdUseCase: GetTransactionByIdUseCase,
+    private val manageCurrencyUseCase: ManageCurrencyUseCase
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(AddTransactionState())
     val state: StateFlow<AddTransactionState> = _state.asStateFlow()
 
-    val currency = settingsRepository.getCurrency()
+    /**
+     * User's preferred currency symbol.
+     */
+    val currency = manageCurrencyUseCase.getCurrency()
 
+    /**
+     * Loads a transaction for editing.
+     */
     fun loadTransaction(id: Long) {
         viewModelScope.launch {
-            repository.getTransactionById(id)?.let { txn ->
+            getTransactionByIdUseCase(id)?.let { txn ->
                 _state.update {
                     it.copy(
                         id = txn.id,
@@ -63,25 +83,29 @@ class AddTransactionViewModel(
         _state.update { it.copy(category = value) }
     }
 
+    /**
+     * Deletes the current transaction if it exists.
+     */
     fun deleteTransaction(onSuccess: () -> Unit) {
         val id = state.value.id ?: return
         viewModelScope.launch {
-            repository.getTransactionById(id)?.let { transaction ->
-                repository.deleteTransaction(transaction)
+            getTransactionByIdUseCase(id)?.let { transaction ->
+                deleteTransactionUseCase(transaction)
                 onSuccess()
             }
         }
     }
 
+    /**
+     * Saves or updates the transaction.
+     */
     fun saveTransaction() {
         val currentState = _state.value
         val amountDouble = currentState.amount.toDoubleOrNull()
         if (amountDouble != null && amountDouble > 0) {
             viewModelScope.launch {
                 val transaction = Transaction(
-                    id = currentState.id ?: 0, // 0 for new (auto-generate in Room if 0) but Room usually ignores if 0? No, Room needs 0 for auto-inc usually, or nullable.
-                    // Domain model ID is Long (not nullable usually).
-                    // If ID is 0, Room treats as new if PrimaryKey(autoGenerate = true).
+                    id = currentState.id ?: 0,
                     amount = amountDouble,
                     categoryName = currentState.category.ifBlank { "Uncategorized" },
                     note = currentState.note,
@@ -90,9 +114,9 @@ class AddTransactionViewModel(
                 )
                 
                 if (currentState.id != null) {
-                    repository.updateTransaction(transaction)
+                    updateTransactionUseCase(transaction)
                 } else {
-                    repository.addTransaction(transaction)
+                    addTransactionUseCase(transaction)
                 }
             }
         }

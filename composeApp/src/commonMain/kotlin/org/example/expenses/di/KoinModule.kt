@@ -18,14 +18,28 @@ val sharedModule = module {
     single { get<AppDatabase>().transactionDao() }
     single { get<AppDatabase>().settingsDao() }
     single<TransactionRepository> { TransactionRepositoryImpl(get()) }
-    single<org.example.expenses.data.repository.SettingsRepository> { org.example.expenses.data.repository.SettingsRepositoryImpl(get()) }
+    single<org.example.expenses.domain.repository.SettingsRepository> { org.example.expenses.data.repository.SettingsRepositoryImpl(get()) }
     
+    // UseCases - Domain Layer
+    single { org.example.expenses.domain.usecase.GetAllTransactionsUseCase(get()) }
+    single { org.example.expenses.domain.usecase.GetRecentTransactionsUseCase(get()) }
+    single { org.example.expenses.domain.usecase.AddTransactionUseCase(get()) }
+    single { org.example.expenses.domain.usecase.UpdateTransactionUseCase(get()) }
+    single { org.example.expenses.domain.usecase.DeleteTransactionUseCase(get()) }
+    single { org.example.expenses.domain.usecase.GetTransactionByIdUseCase(get()) }
+    single { org.example.expenses.domain.usecase.GetTotalExpenseUseCase(get()) }
+    single { org.example.expenses.domain.usecase.GetTotalIncomeUseCase(get()) }
+    single { org.example.expenses.domain.usecase.GetSpendingByCategoryUseCase(get()) }
+    single { org.example.expenses.domain.usecase.ManageBudgetUseCase(get()) }
+    single { org.example.expenses.domain.usecase.ManageCurrencyUseCase(get()) }
+
     // ViewModels
-    viewModel { HomeViewModel(get(), get()) }
-    viewModel { AddTransactionViewModel(get(), get()) }
+    // Note: We will update ViewModels to inject these UseCases in the next steps.
+    viewModel { HomeViewModel(get(), get(), get(), get(), get()) }
+    viewModel { AddTransactionViewModel(get(), get(), get(), get(), get()) }
     viewModel { AnalyticsViewModel(get(), get()) }
-    viewModel { TransactionListViewModel(get(), get()) }
-    viewModel { org.example.expenses.presentation.settings.SettingsViewModel(get()) }
+    viewModel { TransactionListViewModel(get(), get(), get()) }
+    viewModel { org.example.expenses.presentation.settings.SettingsViewModel(get(), get()) }
 }
 
 fun initKoin(config: (org.koin.core.KoinApplication.() -> Unit)? = null) {

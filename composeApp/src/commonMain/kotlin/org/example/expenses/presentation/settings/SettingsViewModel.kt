@@ -8,15 +8,23 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import org.example.expenses.data.repository.SettingsRepository
+import org.example.expenses.domain.usecase.ManageBudgetUseCase
+import org.example.expenses.domain.usecase.ManageCurrencyUseCase
 
+/**
+ * State for Settings Screen.
+ */
 data class SettingsState(
     val budget: String = "",
     val currency: String = "$"
 )
 
+/**
+ * ViewModel for User Settings.
+ */
 class SettingsViewModel(
-    private val repository: SettingsRepository
+    private val manageBudgetUseCase: ManageBudgetUseCase,
+    private val manageCurrencyUseCase: ManageCurrencyUseCase
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(SettingsState())
@@ -24,12 +32,12 @@ class SettingsViewModel(
 
     init {
         viewModelScope.launch {
-            repository.getBudget().collectLatest { budget ->
+            manageBudgetUseCase.getBudget().collectLatest { budget ->
                 _state.update { it.copy(budget = budget.toString()) }
             }
         }
         viewModelScope.launch {
-            repository.getCurrency().collectLatest { currency ->
+            manageCurrencyUseCase.getCurrency().collectLatest { currency ->
                 _state.update { it.copy(currency = currency) }
             }
         }
@@ -43,14 +51,14 @@ class SettingsViewModel(
         val amount = _state.value.budget.toDoubleOrNull()
         if (amount != null && amount > 0) {
             viewModelScope.launch {
-                repository.setBudget(amount)
+                manageBudgetUseCase.setBudget(amount)
             }
         }
     }
 
     fun onCurrencyChange(symbol: String) {
         viewModelScope.launch {
-            repository.setCurrency(symbol)
+            manageCurrencyUseCase.setCurrency(symbol)
             // State updates via Flow
         }
     }

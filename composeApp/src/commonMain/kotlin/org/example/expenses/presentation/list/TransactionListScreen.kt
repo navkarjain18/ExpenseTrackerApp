@@ -6,14 +6,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
@@ -28,7 +22,6 @@ import org.example.expenses.presentation.theme.NeonColors
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.SwipeToDismissBox
 import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.rememberSwipeToDismissBoxState
@@ -41,9 +34,16 @@ import org.koin.core.annotation.KoinExperimentalAPI
 
 import androidx.compose.ui.graphics.Color
 import org.example.expenses.presentation.components.NeonBackground
+import org.example.expenses.presentation.components.NeonDeleteDialog
 
-// ... imports
-
+/**
+ * Screen displaying proper list of All Transactions.
+ * Supports Swipe-to-Delete with confirmation dialog.
+ *
+ * @param onNavigateBack Action to go back.
+ * @param onNavigateToEdit Action to edit a transaction.
+ * @param viewModel Injected VM.
+ */
 @OptIn(ExperimentalMaterial3Api::class, KoinExperimentalAPI::class)
 @Composable
 fun TransactionListScreen(
@@ -56,7 +56,6 @@ fun TransactionListScreen(
 
     NeonBackground {
         Scaffold(
-            // ... (keep existing topbar)
             containerColor = Color.Transparent,
             topBar = {
             TopAppBar(
@@ -115,26 +114,12 @@ fun TransactionListScreen(
             }
             
             if (showDeleteDialog != null) {
-                AlertDialog(
-                    onDismissRequest = { showDeleteDialog = null },
-                    title = { Text("Delete Transaction?", color = NeonColors.TextPrimary) },
-                    text = { Text("Are you sure you want to delete this transaction?", color = NeonColors.TextSecondary) },
-                    confirmButton = {
-                        TextButton(onClick = { 
-                             showDeleteDialog?.let { viewModel.deleteTransaction(it) }
-                             showDeleteDialog = null
-                        }) {
-                            Text("Delete", color = NeonColors.NeonPink)
-                        }
+                org.example.expenses.presentation.components.NeonDeleteDialog(
+                    onConfirm = {
+                        showDeleteDialog?.let { viewModel.deleteTransaction(it) }
+                        showDeleteDialog = null
                     },
-                    dismissButton = {
-                         TextButton(onClick = { showDeleteDialog = null }) {
-                            Text("Cancel", color = NeonColors.NeonCyan)
-                        }
-                    },
-                    containerColor = NeonColors.Surface,
-                    textContentColor = NeonColors.TextSecondary,
-                    titleContentColor = NeonColors.TextPrimary
+                    onDismiss = { showDeleteDialog = null }
                 )
             }
         }

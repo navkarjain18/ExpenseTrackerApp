@@ -58,8 +58,46 @@ import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.foundation.layout.offset
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.TextButton
 
 import org.example.expenses.presentation.theme.NeonColors
+
+
+/**
+ * A themed Delete Confirmation Dialog.
+ *
+ * @param onConfirm Action to execute on deletion.
+ * @param onDismiss Action to execute on cancel.
+ * @param title Dialog Title.
+ * @param text Dialog Body text.
+ */
+@Composable
+fun NeonDeleteDialog(
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit,
+    title: String = "Delete Transaction?",
+    text: String = "Are you sure you want to delete this transaction?"
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(title, color = NeonColors.TextPrimary) },
+        text = { Text(text, color = NeonColors.TextSecondary) },
+        confirmButton = {
+            TextButton(onClick = onConfirm) {
+                Text("Delete", color = NeonColors.NeonPink)
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text("Cancel", color = NeonColors.NeonCyan)
+            }
+        },
+        containerColor = NeonColors.Surface,
+        textContentColor = NeonColors.TextSecondary,
+        titleContentColor = NeonColors.TextPrimary
+    )
+}
 
 
 
@@ -288,7 +326,7 @@ fun NeonBottomBar(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .height(100.dp), // Increased height for the curve
+            .height(180.dp), // Increased height for the curve
         contentAlignment = Alignment.BottomCenter
     ) {
         // Custom Curved Background
@@ -473,7 +511,7 @@ fun NeonBottomBar(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(80.dp)
+                .height(90.dp)
                 .align(Alignment.BottomCenter)
                 .padding(horizontal = 16.dp),
             horizontalArrangement = Arrangement.SpaceBetween,

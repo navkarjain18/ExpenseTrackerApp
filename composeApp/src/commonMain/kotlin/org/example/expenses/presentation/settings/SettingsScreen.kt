@@ -22,6 +22,11 @@ import org.example.expenses.presentation.theme.NeonColors
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.annotation.KoinExperimentalAPI
 
+/**
+ * Settings Screen for managing Budget and Currency.
+ *
+ * @param viewModel Injected SettingsViewModel.
+ */
 @OptIn(ExperimentalMaterial3Api::class, KoinExperimentalAPI::class)
 @Composable
 fun SettingsScreen(

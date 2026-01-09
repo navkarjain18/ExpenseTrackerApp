@@ -10,8 +10,8 @@ data class Transaction(
     val categoryName: String,
     val note: String?,
     val date: Instant,
-    val type: TransactionType
-)
+    val type: TransactionType)
+
 
 @Serializable
 enum class TransactionType {
