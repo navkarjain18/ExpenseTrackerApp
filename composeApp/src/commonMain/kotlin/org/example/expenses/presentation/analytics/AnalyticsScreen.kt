@@ -49,6 +49,8 @@ fun AnalyticsScreen(
 ) {
     val spendingByCategory by viewModel.spendingByCategory.collectAsState()
 
+    val currency by viewModel.currency.collectAsState()
+
     NeonBackground {
         Box(modifier = Modifier.fillMaxSize()) {
             LazyColumn(
@@ -122,7 +124,7 @@ fun AnalyticsScreen(
                                 NeonCircularChart(
                                     progress = 1f, 
                                     size = 180.dp, 
-                                    centerText = "$${total.toInt()}",
+                                    centerText = "$currency${total.toInt()}",
                                     subText = "Total"
                                 )
                             }
@@ -141,7 +143,7 @@ fun AnalyticsScreen(
                                     fontWeight = FontWeight.Bold
                                 )
                                 Text(
-                                    "$${item.total}",
+                                    "$currency${item.total}",
                                     color = NeonColors.NeonPink,
                                     fontWeight = FontWeight.Bold
                                 )

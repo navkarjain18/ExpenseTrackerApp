@@ -39,6 +39,8 @@ fun AddTransactionScreen(
     viewModel: AddTransactionViewModel = koinViewModel()
 ) {
     val state by viewModel.state.collectAsState()
+    val currency by viewModel.currency.collectAsState(initial = "$")
+    var showDeleteDialog by remember { mutableStateOf(false) }
 
     LaunchedEffect(transactionId) {
         if (transactionId != null) {
@@ -66,7 +68,7 @@ fun AddTransactionScreen(
                     actions = {
                         if (transactionId != null) {
                             IconButton(onClick = { 
-                                viewModel.deleteTransaction { onNavigateBack() }
+                                showDeleteDialog = true
                             }) {
                                 Icon(
                                     imageVector = Icons.Default.Delete,
@@ -113,7 +115,7 @@ fun AddTransactionScreen(
                             ),
                             placeholder = { 
                                 Text(
-                                    "$0", 
+                                    "${currency}0", 
                                     fontSize = 48.sp, 
                                     fontWeight = FontWeight.Bold, 
                                     color = Color.White.copy(alpha = 0.3f),
@@ -182,6 +184,30 @@ fun AddTransactionScreen(
                 ) {
                     Text("Save", fontSize = 18.sp, fontWeight = FontWeight.Bold)
                 }
+            }
+
+            if (showDeleteDialog) {
+                AlertDialog(
+                    onDismissRequest = { showDeleteDialog = false },
+                    title = { Text("Delete Transaction?", color = NeonColors.TextPrimary) },
+                    text = { Text("Are you sure you want to delete this transaction?", color = NeonColors.TextSecondary) },
+                    confirmButton = {
+                        TextButton(onClick = { 
+                            showDeleteDialog = false
+                            viewModel.deleteTransaction { onNavigateBack() }
+                        }) {
+                            Text("Delete", color = NeonColors.NeonPink)
+                        }
+                    },
+                    dismissButton = {
+                         TextButton(onClick = { showDeleteDialog = false }) {
+                            Text("Cancel", color = NeonColors.NeonCyan)
+                        }
+                    },
+                    containerColor = NeonColors.Surface,
+                    textContentColor = NeonColors.TextSecondary,
+                    titleContentColor = NeonColors.TextPrimary
+                )
             }
         }
     }

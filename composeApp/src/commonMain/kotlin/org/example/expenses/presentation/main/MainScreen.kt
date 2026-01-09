@@ -42,6 +42,7 @@ fun MainScreen(
                 composable<Route.Home> {
                    HomeScreen(
                        onNavigateToAddTransaction = { rootNavController.navigate(Route.AddTransaction()) },
+                       onNavigateToEdit = { id -> rootNavController.navigate(Route.AddTransaction(id)) },
                        onNavigateToAnalytics = { 
                            tabNavController.navigate(Route.Analytics) {
                                launchSingleTop = true

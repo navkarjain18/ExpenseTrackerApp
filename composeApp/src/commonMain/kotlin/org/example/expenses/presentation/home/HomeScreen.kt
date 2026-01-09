@@ -58,6 +58,7 @@ import org.koin.core.annotation.KoinExperimentalAPI
 fun HomeScreen(
     modifier: Modifier = Modifier,
     onNavigateToAddTransaction: () -> Unit,
+    onNavigateToEdit: (Long) -> Unit,
     onNavigateToAnalytics: () -> Unit,
     onNavigateToAllTransactions: () -> Unit,
     viewModel: HomeViewModel = koinViewModel()
@@ -157,12 +158,7 @@ fun HomeScreen(
                                 budgetAmount = budget,
                                 spentAmount = totalExpense ?: 0.0,
                                 currencySymbol = currency,
-                                modifier = Modifier.weight(1f)
-                            )
-                            org.example.expenses.presentation.components.DailyAverageCard(
-                                dailyAverage = if (totalExpense != null) (totalExpense ?: 0.0) / 30.0 else 0.0, // Approximation or use current day
-                                currencySymbol = currency,
-                                modifier = Modifier.weight(1f)
+                                modifier = Modifier.fillMaxWidth()
                             )
                         }
                     }
@@ -185,7 +181,11 @@ fun HomeScreen(
 
                     // Transactions List Items
                     items(recentTransactions) { transaction ->
-                        NeonTransactionItem(transaction = transaction, currencySymbol = currency)
+                        NeonTransactionItem(
+                            transaction = transaction, 
+                            currencySymbol = currency,
+                            onEditClick = { onNavigateToEdit(transaction.id) }
+                        )
                     }
                     
                     // Bottom Padding for Dock

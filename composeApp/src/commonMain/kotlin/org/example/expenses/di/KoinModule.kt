@@ -23,7 +23,7 @@ val sharedModule = module {
     // ViewModels
     viewModel { HomeViewModel(get(), get()) }
     viewModel { AddTransactionViewModel(get(), get()) }
-    viewModel { AnalyticsViewModel(get()) }
+    viewModel { AnalyticsViewModel(get(), get()) }
     viewModel { TransactionListViewModel(get(), get()) }
     viewModel { org.example.expenses.presentation.settings.SettingsViewModel(get()) }
 }

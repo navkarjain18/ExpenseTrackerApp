@@ -26,11 +26,15 @@ enum class TimeRange(val label: String) {
 }
 
 class AnalyticsViewModel(
-    private val repository: TransactionRepository
+    private val repository: TransactionRepository,
+    private val settingsRepository: org.example.expenses.data.repository.SettingsRepository
 ) : ViewModel() {
 
     private val _selectedRange = MutableStateFlow(TimeRange.ALL_TIME)
     val selectedRange: StateFlow<TimeRange> = _selectedRange.asStateFlow()
+
+    val currency = settingsRepository.getCurrency()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), "$") // Default to $ until loaded
 
     @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
     val spendingByCategory: StateFlow<List<CategorySpending>> = _selectedRange

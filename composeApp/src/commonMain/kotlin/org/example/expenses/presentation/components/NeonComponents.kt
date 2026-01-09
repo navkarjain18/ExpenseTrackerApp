@@ -101,12 +101,13 @@ fun NeonBackground(content: @Composable () -> Unit) {
 fun GlassCard(
     modifier: Modifier = Modifier,
     cornerRadius: Dp = 24.dp,
+    containerColor: Color = NeonColors.SurfaceGlass,
     content: @Composable () -> Unit
 ) {
     Box(
         modifier = modifier
             .clip(RoundedCornerShape(cornerRadius))
-            .background(NeonColors.SurfaceGlass)
+            .background(containerColor)
             .border(
                 width = 1.dp,
                 brush = Brush.linearGradient(
@@ -181,13 +182,18 @@ fun NeonCircularChart(
 fun NeonTransactionItem(
     transaction: Transaction,
     currencySymbol: String = "$", // Default fallback
-    onClick: () -> Unit = {},
+    onEditClick: () -> Unit = {},
+    backgroundColor: Color = NeonColors.SurfaceGlass,
     modifier: Modifier = Modifier
 ) {
     val isExpense = transaction.type == TransactionType.EXPENSE
     val color = if (isExpense) NeonColors.NeonPink else NeonColors.NeonGreen
     
-    GlassCard(modifier = modifier.clickable(onClick = onClick), cornerRadius = 16.dp) {
+    // Resolve Category Icon
+    val categoryIcon = DefaultCategory.entries.find { it.label == transaction.categoryName }?.icon 
+        ?: if (isExpense) Icons.Default.Info else Icons.Default.Add // Fallback
+
+    GlassCard(modifier = modifier, cornerRadius = 16.dp, containerColor = backgroundColor) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -208,7 +214,7 @@ fun NeonTransactionItem(
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
-                        imageVector = if (isExpense) Icons.AutoMirrored.Filled.ArrowBack else Icons.AutoMirrored.Filled.ArrowForward,
+                        imageVector = categoryIcon,
                         contentDescription = null,
                         tint = color,
                         modifier = Modifier.size(20.dp)
@@ -252,13 +258,18 @@ fun NeonTransactionItem(
                     maxLines = 1
                 )
                 
-                // Edit Icon
-                Icon(
-                    imageVector = Icons.Default.Edit,
-                    contentDescription = "Edit",
-                    tint = NeonColors.TextSecondary.copy(alpha = 0.5f),
-                    modifier = Modifier.size(16.dp)
-                )
+                // Edit Icon Button
+                IconButton(
+                    onClick = onEditClick,
+                    modifier = Modifier.size(32.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Edit,
+                        contentDescription = "Edit",
+                        tint = NeonColors.TextSecondary.copy(alpha = 0.5f),
+                        modifier = Modifier.size(16.dp)
+                    )
+                }
             }
         }
     }

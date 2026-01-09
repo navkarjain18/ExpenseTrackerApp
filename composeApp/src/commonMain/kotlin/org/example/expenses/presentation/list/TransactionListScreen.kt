@@ -90,38 +90,25 @@ fun TransactionListScreen(
                     SwipeToDismissBox(
                         state = dismissState,
                         backgroundContent = {
-                            val color = Color.Red.copy(alpha = 0.8f) // Red for delete
-                            // Only show if swiping (simplistic check or just rely on Z-order if content was opaque, 
-                            // but content is glass. So we must ensure it's not visible by default)
-                            // Actually, if we just clip the background it helps, but transparency is the main issue.
-                            // Let's modify the background color alpha based on progress if possible, 
-                            // or just accept that "Glass" implies see-through. 
-                            // User said "Amount overlapping delete icon", which strongly implies see-through.
-                            // FIX: Fade in the delete icon based on progress.
-                            
-                            val alpha = if (dismissState.progress > 0.1f) 1f else 0f
-                            
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxSize()
-                                    .clip(RoundedCornerShape(16.dp))
-                                    .background(color.copy(alpha = if (dismissState.dismissDirection == SwipeToDismissBoxValue.EndToStart) 0.8f * alpha else 0f))
-                                    .padding(end = 24.dp), // Align icon with some padding
-                                contentAlignment = Alignment.CenterEnd
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.Delete,
-                                    contentDescription = "Delete",
-                                    tint = Color.White.copy(alpha = alpha)
+                                // Transparent background as requested
+                                Box(
+                                    modifier = Modifier.fillMaxSize()
                                 )
-                            }
                         },
                     ) {
                         val currency by viewModel.currency.collectAsState()
+                        // Calculate color based on swipe state
+                        val dismissDirection = dismissState.dismissDirection
+                        val itemColor = if (dismissDirection == SwipeToDismissBoxValue.EndToStart) 
+                            Color.Red.copy(alpha = 0.5f) 
+                        else 
+                            NeonColors.SurfaceGlass
+                            
                         NeonTransactionItem(
                              transaction = transaction,
                              currencySymbol = currency, 
-                             onClick = { onNavigateToEdit(transaction.id) }
+                             onEditClick = { onNavigateToEdit(transaction.id) },
+                             backgroundColor = itemColor
                         )
                     }
                 }
@@ -145,7 +132,7 @@ fun TransactionListScreen(
                             Text("Cancel", color = NeonColors.NeonCyan)
                         }
                     },
-                    containerColor = NeonColors.SurfaceGlass,
+                    containerColor = NeonColors.Surface,
                     textContentColor = NeonColors.TextSecondary,
                     titleContentColor = NeonColors.TextPrimary
                 )
