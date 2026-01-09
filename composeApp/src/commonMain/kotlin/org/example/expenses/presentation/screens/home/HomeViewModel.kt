@@ -1,4 +1,4 @@
-package org.example.expenses.presentation.home
+package org.example.expenses.presentation.screens.home
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope

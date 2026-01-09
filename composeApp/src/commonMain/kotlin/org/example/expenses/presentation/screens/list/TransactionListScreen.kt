@@ -1,4 +1,4 @@
-package org.example.expenses.presentation.list
+package org.example.expenses.presentation.screens.list
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -26,6 +26,9 @@ import androidx.compose.material3.SwipeToDismissBox
 import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import org.example.expenses.domain.model.Transaction
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.clip
 import kotlinx.coroutines.launch
@@ -52,7 +55,8 @@ fun TransactionListScreen(
     viewModel: TransactionListViewModel = koinViewModel()
 ) {
     val transactions by viewModel.transactions.collectAsState()
-    var showDeleteDialog by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf<org.example.expenses.domain.model.Transaction?>(null) }
+    val currency by viewModel.currency.collectAsState()
+    var transactionToDelete by remember { mutableStateOf<Transaction?>(null) }
 
     NeonBackground {
         Scaffold(
@@ -75,54 +79,69 @@ fun TransactionListScreen(
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 items(transactions, key = { it.id }) { transaction ->
-                    val dismissState = rememberSwipeToDismissBoxState(
-                        confirmValueChange = {
-                            if (it == SwipeToDismissBoxValue.EndToStart) {
-                                showDeleteDialog = transaction
-                                false // Don't dismiss immediately, wait for dialog
-                            } else {
-                                false
-                            }
-                        }
+                     SwipeableTransactionItem(
+                        transaction = transaction,
+                        currency = currency,
+                        onEdit = { onNavigateToEdit(transaction.id) },
+                        onDeleteRequest = { transactionToDelete = transaction }
                     )
-
-                    SwipeToDismissBox(
-                        state = dismissState,
-                        backgroundContent = {
-                                // Transparent background as requested
-                                Box(
-                                    modifier = Modifier.fillMaxSize()
-                                )
-                        },
-                    ) {
-                        val currency by viewModel.currency.collectAsState()
-                        // Calculate color based on swipe state
-                        val dismissDirection = dismissState.dismissDirection
-                        val itemColor = if (dismissDirection == SwipeToDismissBoxValue.EndToStart) 
-                            Color.Red.copy(alpha = 0.5f) 
-                        else 
-                            NeonColors.SurfaceGlass
-                            
-                        NeonTransactionItem(
-                             transaction = transaction,
-                             currencySymbol = currency, 
-                             onEditClick = { onNavigateToEdit(transaction.id) },
-                             backgroundColor = itemColor
-                        )
-                    }
                 }
             }
             
-            if (showDeleteDialog != null) {
-                org.example.expenses.presentation.components.NeonDeleteDialog(
+            if (transactionToDelete != null) {
+                NeonDeleteDialog(
                     onConfirm = {
-                        showDeleteDialog?.let { viewModel.deleteTransaction(it) }
-                        showDeleteDialog = null
+                        transactionToDelete?.let { viewModel.deleteTransaction(it) }
+                        transactionToDelete = null
                     },
-                    onDismiss = { showDeleteDialog = null }
+                    onDismiss = { transactionToDelete = null }
                 )
             }
         }
         }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun SwipeableTransactionItem(
+    transaction: Transaction,
+    currency: String,
+    onEdit: () -> Unit,
+    onDeleteRequest: () -> Unit
+) {
+    val dismissState = rememberSwipeToDismissBoxState(
+        confirmValueChange = {
+            if (it == SwipeToDismissBoxValue.EndToStart) {
+                onDeleteRequest()
+                false // Don't dismiss immediately, wait for dialog
+            } else {
+                false
+            }
+        }
+    )
+
+    SwipeToDismissBox(
+        state = dismissState,
+        backgroundContent = {
+            // Transparent background as requested
+            Box(
+                modifier = Modifier.fillMaxSize()
+            )
+        },
+    ) {
+        // Calculate color based on swipe state
+        val dismissDirection = dismissState.dismissDirection
+        val itemColor = if (dismissDirection == SwipeToDismissBoxValue.EndToStart) 
+            Color.Red.copy(alpha = 0.5f) 
+        else 
+            NeonColors.SurfaceGlass
+            
+        NeonTransactionItem(
+             transaction = transaction,
+             currencySymbol = currency, 
+             onEditClick = onEdit,
+             backgroundColor = itemColor
+        )
     }
 }

@@ -354,7 +354,6 @@ fun NeonBottomBar(
                 // Base = x distance
                 
                 val yDiff = shoulderRadius - holeCenterY
-                // xDist^2 + yDiff^2 = (R_hole + R_shoulder)^2
                 val hypotenuse = holeRadius + shoulderRadius
                 val xDist = kotlin.math.sqrt(hypotenuse * hypotenuse - yDiff * yDiff)
                 
@@ -365,79 +364,10 @@ fun NeonBottomBar(
                 // 1. Line to start of Left Shoulder
                 lineTo(center - xDist, 0f)
                 
-                // 2. Left Shoulder Arc (Convex)
-                // Goes from (center - xDist, 0) to Tangent Point
-                // We use arcTo. Rect bounding the shoulder circle:
-                // Left: center - xDist - shoulderRadius
-                // Top: 0
-                // Right: center - xDist + shoulderRadius
-                // Bottom: 2 * shoulderRadius
-                // Start Angle: 270 (Top)
-                // Sweep Angle: We need to calculate theta.
-                // Theta = asin(yDiff / hypotenuse)? No.
-                // Angle of the normal line connecting centers.
-                val angleRad = kotlin.math.asin(yDiff / hypotenuse)
-                val angleDeg = Math.toDegrees(angleRad.toDouble()).toFloat()
-                
-                // For the left shoulder, we sweep from 270 downwards. 
-                // The contact point is roughly at angle (90 + theta) on the shoulder circle? No.
-                // Let's use simpler relative curves if arc calculation is risky, but user wants Perfect.
-                // Let's rely on cubicTo approximations for arcs if arcTo is too complex given Rect bounds.
-                // Actually, let's use the exact points and cubicTo for control.
-                // Control point for 90 deg corner is 0.55228 * R.
-                
-                // Let's revert to the "standard" arc path logic which is robust:
-                // Start of shoulder: x = center - xDist
-                // End of shoulder / Start of Hole:
-                // The tangent point X = center - xDist + (R_s * sin(theta))? 
-                
-                // SIMPLIFICATION:
-                // Use a dedicated helper or just precise cubicTo matching the circles.
-                // Circle at (center, 12). Radius 40.
-                // Shoulder at (center-xDist, 12). NO, Shoulder center Y is R_s = 12.
-                // So Shoulder Center is (center - xDist, 12).
-                // Wait, if Y_shoulder == Y_hole, then yDiff is 0.
-                // Then Hypotenuse = R_hole + R_shoulder. xDist = R_hole + R_shoulder.
-                // This implies the tangent point is exactly on the equator.
-                // This makes the math trivial!
-                
-                // IF we set shoulderRadius = 12.dp AND holeCenterY = 12.dp
-                // Then the shoulder circle and hole circle are horizontally aligned.
-                // The transition is an "S" curve with an inflection point exactly at the midpoint?
-                // No, convex to concave.
-                // If centers are at same Y, they touch at the midpoint of that Y line?
-                // No, they are tangent externally.
-                // Shoulder Circle Center: (Cx - (Rh+Rs), Rs).
-                // Hole Circle Center:     (Cx, Rh_offset).
-                // If Rs == Rh_offset (12.dp), then yes, Centers are aligned horizontally.
-                // Then the circles touch at (Cx - Rh, 12).
-                // And the shoulder starts at (Cx - Rh - Rs, 12 - Rs = 0). i.e. Top Edge.
-                
-                // So:
-                // Start X = Center - (40 + 12) = Center - 52.dp.
-                // At this point, y=0.
-                // Drawn Arc: Left Shoulder. Center (Start X, 12). Radius 12. Start 270, Sweep 90.
-                // Ends at (Start X + 12, 12) = (Center - 40, 12).
-                // This is exactly the left edge of the hole circle.
-                // Perfect Tangency!
-                
                 val totalWidthHalved = holeRadius + shoulderRadius
                 
                 lineTo(center - totalWidthHalved, 0f)
-                
-                // Left Shoulder: Arc from 270 to 360 (0) -> Actually 270 to 0 is 90 degrees clockwise.
-                // Center of arc: (center - totalWidthHalved, shoulderRadius) -> Actually x is wrong.
-                // If shoulder center is at Y=12. Top of shoulder is at Y=0.
-                // Left edge of shoulder is at X_center - 12.
-                // We want to arrive at X_center (tangent to top) and leave at X_right (tangent to hole).
-                // Wait, if Shoulder Center Y = 12, and Radius = 12, it touches top at (ShoulderCenter X, 0).
-                // So we lineTo(ShoulderCenter X, 0).
-                // Then Arc (Center=ShoulderCenter X, Sweep=90).
-                // Ends at (ShoulderCenter X + 12, 12).
-                // Which is (Center - (40+12) + 12, 12) = (Center - 40, 12).
-                // Which is EXACTLY the "West" pole of the Hole Circle (Center, 12, Radius 40).
-                // So the hole arc starts at 180 degrees.
-                
+
                 // Left Shoulder
                 arcTo(
                     rect = androidx.compose.ui.geometry.Rect(

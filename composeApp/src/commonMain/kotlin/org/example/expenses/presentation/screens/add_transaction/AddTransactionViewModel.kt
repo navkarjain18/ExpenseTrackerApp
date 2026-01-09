@@ -1,5 +1,5 @@
 
-package org.example.expenses.presentation.add_transaction
+package org.example.expenses.presentation.screens.add_transaction
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope

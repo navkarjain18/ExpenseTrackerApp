@@ -1,4 +1,4 @@
-package org.example.expenses.presentation.add_transaction
+package org.example.expenses.presentation.screens.add_transaction
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -27,6 +27,7 @@ import org.example.expenses.domain.model.TransactionType
 import org.example.expenses.presentation.components.CategoryPicker
 import org.example.expenses.presentation.components.GlassCard
 import org.example.expenses.presentation.components.NeonBackground
+import org.example.expenses.presentation.components.NeonDeleteDialog
 import org.example.expenses.presentation.theme.NeonColors
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.annotation.KoinExperimentalAPI
@@ -95,39 +96,11 @@ fun AddTransactionScreen(
                 verticalArrangement = Arrangement.spacedBy(32.dp)
             ) {
                 item {
-                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text("Amount", color = NeonColors.TextSecondary, fontSize = 14.sp)
-                        OutlinedTextField(
-                            value = state.amount,
-                            onValueChange = { viewModel.onAmountChange(it) },
-                            modifier = Modifier.fillMaxWidth(),
-                            textStyle = TextStyle(
-                                fontSize = 48.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = Color.White,
-                                textAlign = TextAlign.Center
-                            ),
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                            colors = OutlinedTextFieldDefaults.colors(
-                                focusedBorderColor = Color.Transparent,
-                                unfocusedBorderColor = Color.Transparent,
-                                cursorColor = NeonColors.NeonCyan,
-                                focusedContainerColor = Color.Transparent,
-                                unfocusedContainerColor = Color.Transparent
-                            ),
-                            placeholder = { 
-                                Text(
-                                    "${currency}0", 
-                                    fontSize = 48.sp, 
-                                    fontWeight = FontWeight.Bold, 
-                                    color = Color.White.copy(alpha = 0.3f),
-                                    textAlign = TextAlign.Center,
-                                    modifier = Modifier.fillMaxWidth()
-                                ) 
-                            },
-                            singleLine = true
-                        )
-                    }
+                    TransactionAmountInput(
+                        amount = state.amount,
+                        currency = currency,
+                        onAmountChange = viewModel::onAmountChange
+                    )
                 }
 
                 item {
@@ -138,23 +111,10 @@ fun AddTransactionScreen(
                 }
 
                 item {
-                    GlassCard {
-                        OutlinedTextField(
-                            value = state.note,
-                            onValueChange = { viewModel.onNoteChange(it) },
-                            placeholder = { Text("Add a note...", color = NeonColors.TextSecondary) },
-                            modifier = Modifier.fillMaxWidth(),
-                             colors = OutlinedTextFieldDefaults.colors(
-                                focusedBorderColor = Color.Transparent,
-                                unfocusedBorderColor = Color.Transparent,
-                                cursorColor = NeonColors.NeonCyan,
-                                focusedTextColor = Color.White,
-                                unfocusedTextColor = Color.White,
-                                focusedContainerColor = Color.Transparent,
-                                unfocusedContainerColor = Color.Transparent
-                            )
-                        )
-                    }
+                    TransactionNoteInput(
+                        note = state.note,
+                        onNoteChange = viewModel::onNoteChange
+                    )
                 }
             }
             
@@ -164,29 +124,18 @@ fun AddTransactionScreen(
                     .padding(24.dp)
                     .imePadding() // Adjust for keyboard
             ) {
-                 Button(
+                TransactionSaveButton(
+                    isEnabled = state.amount.isNotBlank() && state.category.isNotBlank(),
+                    type = state.type,
                     onClick = {
                         viewModel.saveTransaction()
                         onNavigateBack()
-                    },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(56.dp),
-                    enabled = state.amount.isNotBlank() && state.category.isNotBlank(),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor =  if (state.type == TransactionType.EXPENSE) NeonColors.NeonPink else NeonColors.NeonGreen,
-                        contentColor = Color.Black,
-                        disabledContainerColor = NeonColors.SurfaceGlass,
-                        disabledContentColor = NeonColors.TextSecondary
-                    ),
-                    shape = RoundedCornerShape(16.dp)
-                ) {
-                    Text("Save", fontSize = 18.sp, fontWeight = FontWeight.Bold)
-                }
+                    }
+                )
             }
 
             if (showDeleteDialog) {
-                org.example.expenses.presentation.components.NeonDeleteDialog(
+                NeonDeleteDialog(
                     onConfirm = {
                         showDeleteDialog = false
                         viewModel.deleteTransaction { onNavigateBack() }
@@ -195,5 +144,94 @@ fun AddTransactionScreen(
                 )
             }
         }
+    }
+}
+
+@Composable
+private fun TransactionAmountInput(
+    amount: String,
+    currency: String,
+    onAmountChange: (String) -> Unit
+) {
+     Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Text("Amount", color = NeonColors.TextSecondary, fontSize = 14.sp)
+        OutlinedTextField(
+            value = amount,
+            onValueChange = onAmountChange,
+            modifier = Modifier.fillMaxWidth(),
+            textStyle = TextStyle(
+                fontSize = 48.sp,
+                fontWeight = FontWeight.Bold,
+                color = Color.White,
+                textAlign = TextAlign.Center
+            ),
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedBorderColor = Color.Transparent,
+                unfocusedBorderColor = Color.Transparent,
+                cursorColor = NeonColors.NeonCyan,
+                focusedContainerColor = Color.Transparent,
+                unfocusedContainerColor = Color.Transparent
+            ),
+            placeholder = { 
+                Text(
+                    "${currency}0", 
+                    fontSize = 48.sp, 
+                    fontWeight = FontWeight.Bold, 
+                    color = Color.White.copy(alpha = 0.3f),
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth()
+                ) 
+            },
+            singleLine = true
+        )
+    }
+}
+
+@Composable
+private fun TransactionNoteInput(
+    note: String,
+    onNoteChange: (String) -> Unit
+) {
+    GlassCard {
+        OutlinedTextField(
+            value = note,
+            onValueChange = onNoteChange,
+            placeholder = { Text("Add a note...", color = NeonColors.TextSecondary) },
+            modifier = Modifier.fillMaxWidth(),
+             colors = OutlinedTextFieldDefaults.colors(
+                focusedBorderColor = Color.Transparent,
+                unfocusedBorderColor = Color.Transparent,
+                cursorColor = NeonColors.NeonCyan,
+                focusedTextColor = Color.White,
+                unfocusedTextColor = Color.White,
+                focusedContainerColor = Color.Transparent,
+                unfocusedContainerColor = Color.Transparent
+            )
+        )
+    }
+}
+
+@Composable
+private fun TransactionSaveButton(
+    isEnabled: Boolean,
+    type: TransactionType,
+    onClick: () -> Unit
+) {
+     Button(
+        onClick = onClick,
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(56.dp),
+        enabled = isEnabled,
+        colors = ButtonDefaults.buttonColors(
+            containerColor =  if (type == TransactionType.EXPENSE) NeonColors.NeonPink else NeonColors.NeonGreen,
+            contentColor = Color.Black,
+            disabledContainerColor = NeonColors.SurfaceGlass,
+            disabledContentColor = NeonColors.TextSecondary
+        ),
+        shape = RoundedCornerShape(16.dp)
+    ) {
+        Text("Save", fontSize = 18.sp, fontWeight = FontWeight.Bold)
     }
 }

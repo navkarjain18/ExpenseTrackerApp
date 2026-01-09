@@ -6,7 +6,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
-import org.example.expenses.presentation.add_transaction.AddTransactionScreen
+import org.example.expenses.presentation.screens.add_transaction.AddTransactionScreen
 import org.example.expenses.presentation.navigation.Route
 import org.koin.compose.KoinContext
 
@@ -17,7 +17,7 @@ fun App() {
             val navController = rememberNavController()
             NavHost(navController = navController, startDestination = "main_graph") {
                 composable("main_graph") {
-                    org.example.expenses.presentation.main.MainScreen(rootNavController = navController)
+                    org.example.expenses.presentation.screens.main.MainScreen(rootNavController = navController)
                 }
 
                 composable<Route.AddTransaction> { backStackEntry ->

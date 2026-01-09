@@ -1,4 +1,4 @@
-package org.example.expenses.presentation.main
+package org.example.expenses.presentation.screens.main
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -16,11 +16,11 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import org.example.expenses.presentation.analytics.AnalyticsScreen
+import org.example.expenses.presentation.screens.analytics.AnalyticsScreen
 import org.example.expenses.presentation.components.NeonBottomBar
 import org.example.expenses.presentation.components.NeonCircuitBackground
-import org.example.expenses.presentation.home.HomeScreen
-import org.example.expenses.presentation.list.TransactionListScreen
+import org.example.expenses.presentation.screens.home.HomeScreen
+import org.example.expenses.presentation.screens.list.TransactionListScreen
 import org.example.expenses.presentation.navigation.Route
 
 @Composable
@@ -71,7 +71,7 @@ fun MainScreen(
                     )
                 }
                 composable<Route.Settings> {
-                    org.example.expenses.presentation.settings.SettingsScreen()
+                    org.example.expenses.presentation.screens.settings.SettingsScreen()
                 }
             }
 

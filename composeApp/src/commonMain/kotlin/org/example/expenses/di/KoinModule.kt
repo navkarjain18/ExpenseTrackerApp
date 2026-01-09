@@ -6,10 +6,10 @@ import org.koin.core.module.dsl.viewModel
 import org.example.expenses.data.local.AppDatabase
 import org.example.expenses.data.repository.TransactionRepositoryImpl
 import org.example.expenses.domain.repository.TransactionRepository
-import org.example.expenses.presentation.home.HomeViewModel
-import org.example.expenses.presentation.add_transaction.AddTransactionViewModel
-import org.example.expenses.presentation.analytics.AnalyticsViewModel
-import org.example.expenses.presentation.list.TransactionListViewModel
+import org.example.expenses.presentation.screens.home.HomeViewModel
+import org.example.expenses.presentation.screens.add_transaction.AddTransactionViewModel
+import org.example.expenses.presentation.screens.analytics.AnalyticsViewModel
+import org.example.expenses.presentation.screens.list.TransactionListViewModel
 
 expect val platformModule: Module
 
@@ -39,7 +39,7 @@ val sharedModule = module {
     viewModel { AddTransactionViewModel(get(), get(), get(), get(), get()) }
     viewModel { AnalyticsViewModel(get(), get()) }
     viewModel { TransactionListViewModel(get(), get(), get()) }
-    viewModel { org.example.expenses.presentation.settings.SettingsViewModel(get(), get()) }
+    viewModel { org.example.expenses.presentation.screens.settings.SettingsViewModel(get(), get()) }
 }
 
 fun initKoin(config: (org.koin.core.KoinApplication.() -> Unit)? = null) {
