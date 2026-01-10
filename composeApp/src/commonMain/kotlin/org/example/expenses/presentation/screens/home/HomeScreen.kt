@@ -144,7 +144,7 @@ private fun HomeTopBar() {
         Column {
             Text("Welcome Back,", color = NeonColors.TextSecondary, fontSize = 14.sp)
             Text(
-                "XPENSE AI",
+                "Xpense",
                 color = NeonColors.TextPrimary,
                 fontSize = 24.sp,
                 fontWeight = FontWeight.ExtraBold,
