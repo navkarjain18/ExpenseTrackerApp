@@ -50,6 +50,7 @@ fun AddTransactionScreen(
     val state by viewModel.state.collectAsState()
     val currency by viewModel.currency.collectAsState(initial = "$")
     var showDeleteDialog by remember { mutableStateOf(false) }
+    var showSuccessDialog by remember { mutableStateOf(false) }
 
     LaunchedEffect(transactionId) {
         if (transactionId != null) {
@@ -118,7 +119,8 @@ fun AddTransactionScreen(
                     type = state.type,
                     onClick = {
                         viewModel.saveTransaction()
-                        onNavigateBack()
+                        showSuccessDialog = true
+                        // onNavigateBack() // now handled by dialog dismiss
                     }
                 )
             }
@@ -131,6 +133,15 @@ fun AddTransactionScreen(
                     },
                     onDismiss = { showDeleteDialog = false }
                 )
+            }
+
+            if (showSuccessDialog) {
+               org.example.expenses.presentation.components.NeonSuccessOverlay(
+                   onDismiss = {
+                       showSuccessDialog = false
+                       onNavigateBack()
+                   }
+               )
             }
         }
     }

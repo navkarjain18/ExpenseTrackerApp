@@ -186,10 +186,11 @@ private fun MonthlySpendCard(
                     color = NeonColors.TextSecondary,
                     fontSize = 14.sp
                 )
-                Text(
-                    totalExpense.formatCurrency(currency),
+                org.example.expenses.presentation.components.AnimatedCounter(
+                    targetValue = totalExpense,
+                    currencySymbol = currency,
+                    style = MaterialTheme.typography.displaySmall.copy(fontSize = 32.sp),
                     color = NeonColors.TextPrimary,
-                    fontSize = 32.sp,
                     fontWeight = FontWeight.Black
                 )
                 Spacer(modifier = Modifier.height(8.dp))

@@ -1,44 +1,41 @@
 package org.example.expenses.presentation.screens.list
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
-import org.example.expenses.presentation.components.NeonTransactionItem
-import org.example.expenses.presentation.theme.NeonColors
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.SwipeToDismissBox
 import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.rememberSwipeToDismissBoxState
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
 import org.example.expenses.domain.model.Transaction
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.draw.clip
-import kotlinx.coroutines.launch
+import org.example.expenses.presentation.components.NeonDeleteDialog
+import org.example.expenses.presentation.components.NeonScreenHeader
+import org.example.expenses.presentation.components.NeonTransactionItem
+import org.example.expenses.presentation.theme.NeonColors
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.annotation.KoinExperimentalAPI
-
-import androidx.compose.ui.graphics.Color
-import org.example.expenses.presentation.components.NeonBackground
-import org.example.expenses.presentation.components.NeonDeleteDialog
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.MutableTransitionState
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.slideInVertically
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 
 /**
  * Screen displaying proper list of All Transactions.
@@ -72,7 +69,7 @@ fun TransactionListScreen(
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 item {
-                    org.example.expenses.presentation.components.NeonScreenHeader(
+                    NeonScreenHeader(
                         title = "All Transactions",
                         onBackClick = null
                     )
@@ -109,9 +106,11 @@ private fun SwipeableTransactionItem(
     onEdit: () -> Unit,
     onDeleteRequest: () -> Unit
 ) {
+    val haptic = LocalHapticFeedback.current
     val dismissState = rememberSwipeToDismissBoxState(
         confirmValueChange = {
             if (it == SwipeToDismissBoxValue.EndToStart) {
+                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                 onDeleteRequest()
                 false // Don't dismiss immediately, wait for dialog
             } else {
@@ -131,16 +130,16 @@ private fun SwipeableTransactionItem(
     ) {
         // Calculate color based on swipe state
         val dismissDirection = dismissState.dismissDirection
-        val itemColor = if (dismissDirection == SwipeToDismissBoxValue.EndToStart) 
-            Color.Red.copy(alpha = 0.5f) 
-        else 
+        val itemColor = if (dismissDirection == SwipeToDismissBoxValue.EndToStart)
+            Color.Red.copy(alpha = 0.5f)
+        else
             NeonColors.SurfaceGlass
-            
+
         NeonTransactionItem(
-             transaction = transaction,
-             currencySymbol = currency, 
-             onEditClick = onEdit,
-             backgroundColor = itemColor
+            transaction = transaction,
+            currencySymbol = currency,
+            onEditClick = onEdit,
+            backgroundColor = itemColor
         )
     }
 }

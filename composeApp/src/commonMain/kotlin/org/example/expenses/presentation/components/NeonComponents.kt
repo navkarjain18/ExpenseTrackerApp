@@ -23,6 +23,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Info
@@ -38,7 +39,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.window.Popup
+import androidx.compose.ui.window.PopupProperties
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
@@ -50,6 +54,28 @@ import androidx.compose.ui.unit.sp
 import org.example.expenses.domain.model.Transaction
 import org.example.expenses.domain.model.TransactionType
 import org.example.expenses.presentation.theme.NeonColors
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.updateTransition
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.ui.composed
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.waitForUpOrCancellation
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import kotlinx.coroutines.delay
 
 
 @Composable
@@ -137,6 +163,131 @@ fun NeonDeleteDialog(
 
 
 @Composable
+fun NeonSuccessOverlay(
+    onDismiss: () -> Unit
+) {
+    val haptic = LocalHapticFeedback.current
+
+    LaunchedEffect(Unit) {
+        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+        delay(1500)
+        onDismiss()
+    }
+
+    // Full Screen Overlay via Popup
+    Popup(
+        alignment = Alignment.Center,
+        properties = PopupProperties(focusable = true)
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(Color.Black.copy(alpha = 0.8f)) // Deep Dim, scrim effect
+                .clickable(enabled = false) {}, // Block touches
+            contentAlignment = Alignment.Center
+        ) {
+        val scale = remember { Animatable(0.5f) }
+        val alpha = remember { Animatable(0f) }
+        
+        LaunchedEffect(Unit) {
+            scale.animateTo(
+                targetValue = 1f,
+                animationSpec = spring(
+                    dampingRatio = 0.6f,
+                    stiffness = Spring.StiffnessMedium
+                )
+            )
+        }
+        LaunchedEffect(Unit) {
+            alpha.animateTo(1f, tween(300))
+        }
+
+        // Glow effect (Matched Shape)
+        Box(
+             modifier = Modifier
+                .size(230.dp) // Match shape better
+                .graphicsLayer {
+                    this.alpha = alpha.value * 0.5f // Softer glow
+                    scaleX = scale.value
+                    scaleY = scale.value
+                }
+                .clip(RoundedCornerShape(32.dp)) // Match Card Shape!
+                .background(NeonColors.NeonGreen)
+                // We'll blur this if possible, or just let it be a sharp rim since distinct blur API is tricky across platforms without libs.
+                // Reverting to simple expanded box with low alpha as "Glow"
+        )
+
+        // Solid Card (Themed Gradient)
+        Box(
+            modifier = Modifier
+                .size(220.dp)
+                .graphicsLayer {
+                    scaleX = scale.value
+                    scaleY = scale.value
+                    this.alpha = alpha.value
+                }
+                .clip(RoundedCornerShape(32.dp))
+                .background(
+                    brush = Brush.verticalGradient(
+                         colors = listOf(
+                             NeonColors.Surface,
+                             NeonColors.Background
+                         )
+                    )
+                ) 
+                .border(
+                    width = 1.dp, 
+                    brush = Brush.linearGradient(
+                        colors = listOf(NeonColors.NeonGreen.copy(alpha = 0.5f), NeonColors.NeonCyan.copy(alpha = 0.5f))
+                    ), 
+                    shape = RoundedCornerShape(32.dp)
+                ),
+            contentAlignment = Alignment.Center
+        ) {
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally, 
+                verticalArrangement = Arrangement.spacedBy(24.dp)
+            ) {
+                // Animated Check Circle
+                val checkProgress = remember { Animatable(0f) }
+                LaunchedEffect(Unit) {
+                    delay(100)
+                    checkProgress.animateTo(1f, spring(dampingRatio = Spring.DampingRatioMediumBouncy))
+                }
+
+                Box(
+                    modifier = Modifier
+                        .size(80.dp)
+                        .scale(checkProgress.value)
+                        .clip(CircleShape)
+                        .background(NeonColors.NeonGreen), // Solid Green Circle
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                         // We can use a simple check icon for solid look, or draw one.
+                         // Let's draw a white check for high contrast.
+                        imageVector = Icons.Default.Check,
+                        contentDescription = null,
+                        tint = Color.Black,
+                        modifier = Modifier.size(48.dp)
+                    )
+                }
+
+                Text(
+                    "SAVED!",
+                    color = NeonColors.NeonGreen,
+                    style = MaterialTheme.typography.headlineMedium,
+                    fontWeight = FontWeight.Black,
+                    letterSpacing = 2.sp
+                )
+            }
+            }
+        }
+    }
+}
+
+
+@Composable
 fun NeonBackground(content: @Composable () -> Unit) {
     Box(modifier = Modifier.fillMaxSize().background(NeonColors.Background)) {
         // Abstract Glow 1
@@ -206,6 +357,14 @@ fun NeonCircularChart(
     centerText: String = "",
     subText: String = ""
 ) {
+    val animatedProgress = remember { Animatable(0f) }
+    LaunchedEffect(progress) {
+        animatedProgress.animateTo(
+            targetValue = progress,
+            animationSpec = tween(durationMillis = 1000, easing = androidx.compose.animation.core.FastOutSlowInEasing)
+        )
+    }
+
     Box(
         modifier = modifier.size(chartSize),
         contentAlignment = Alignment.Center
@@ -239,7 +398,7 @@ fun NeonCircularChart(
                     colors = listOf(NeonColors.NeonCyan, NeonColors.NeonPurple, NeonColors.NeonCyan)
                 ),
                 startAngle = -90f,
-                sweepAngle = 360 * progress,
+                sweepAngle = 360 * animatedProgress.value,
                 useCenter = false,
                 topLeft = rect.topLeft,
                 size = rect.size,
@@ -388,6 +547,8 @@ fun NeonBottomBar(
     onNavigateAdd: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val haptic = LocalHapticFeedback.current
+
     Box(
         modifier = modifier
             .fillMaxWidth()
@@ -516,21 +677,37 @@ fun NeonBottomBar(
             // Left Group
 
             // Home
-            IconButton(onClick = onNavigateHome) {
+            val homeSelected = currentRoute?.contains("Home") == true
+            val homeTint by animateColorAsState(if (homeSelected) NeonColors.NeonCyan else NeonColors.TextSecondary)
+            val homeScale by animateFloatAsState(if (homeSelected) 1.2f else 1f)
+            
+            IconButton(onClick = {
+                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove) // Light impact
+                onNavigateHome()
+            }) {
                 Icon(
                     imageVector = Icons.Default.Home,
                     contentDescription = "Home",
-                    tint = if (currentRoute?.contains("Home") == true) NeonColors.NeonCyan else NeonColors.TextSecondary
+                    tint = homeTint,
+                    modifier = Modifier.graphicsLayer { scaleX = homeScale; scaleY = homeScale }
                 )
             }
 
 
             // Wallet
-            IconButton(onClick = onNavigateWallet) {
+            val walletSelected = currentRoute?.contains("TransactionList") == true
+            val walletTint by animateColorAsState(if (walletSelected) NeonColors.NeonCyan else NeonColors.TextSecondary)
+            val walletScale by animateFloatAsState(if (walletSelected) 1.2f else 1f)
+
+            IconButton(onClick = {
+                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                onNavigateWallet()
+            }) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.List,
                     contentDescription = "Wallet",
-                    tint = if (currentRoute?.contains("TransactionList") == true) NeonColors.NeonCyan else NeonColors.TextSecondary
+                    tint = walletTint,
+                    modifier = Modifier.graphicsLayer { scaleX = walletScale; scaleY = walletScale }
                 )
             }
 
@@ -539,20 +716,36 @@ fun NeonBottomBar(
 
             // Right Group
             // Analytics
-            IconButton(onClick = onNavigateAnalytics) {
+            val analyticsSelected = currentRoute?.contains("Analytics") == true
+            val analyticsTint by animateColorAsState(if (analyticsSelected) NeonColors.NeonCyan else NeonColors.TextSecondary)
+            val analyticsScale by animateFloatAsState(if (analyticsSelected) 1.2f else 1f)
+
+            IconButton(onClick = {
+                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                onNavigateAnalytics()
+            }) {
                 Icon(
                     imageVector = Icons.Default.Info,
                     contentDescription = "Analytics",
-                    tint = if (currentRoute?.contains("Analytics") == true) NeonColors.NeonCyan else NeonColors.TextSecondary
+                    tint = analyticsTint,
+                    modifier = Modifier.graphicsLayer { scaleX = analyticsScale; scaleY = analyticsScale }
                 )
             }
 
             // Settings
-            IconButton(onClick = onNavigateSettings) {
+            val settingsSelected = currentRoute?.contains("Settings") == true
+            val settingsTint by animateColorAsState(if (settingsSelected) NeonColors.NeonCyan else NeonColors.TextSecondary)
+            val settingsScale by animateFloatAsState(if (settingsSelected) 1.2f else 1f)
+
+            IconButton(onClick = {
+                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                onNavigateSettings()
+            }) {
                 Icon(
                     imageVector = Icons.Default.Settings,
                     contentDescription = "Settings",
-                    tint = if (currentRoute?.contains("Settings") == true) NeonColors.NeonCyan else NeonColors.TextSecondary
+                    tint = settingsTint,
+                    modifier = Modifier.graphicsLayer { scaleX = settingsScale; scaleY = settingsScale }
                 )
             }
 
@@ -570,7 +763,11 @@ fun NeonBottomBar(
                         colors = listOf(NeonColors.NeonCyan, NeonColors.NeonPurple)
                     )
                 )
-                .clickable(onClick = onNavigateAdd),
+                .bounceClick()
+                .clickable(onClick = {
+                    haptic.performHapticFeedback(HapticFeedbackType.LongPress) // Medium/Heavier impact
+                    onNavigateAdd()
+                }),
             contentAlignment = Alignment.Center
         ) {
             // No Borders, just clean gradient + subtle inner light
@@ -725,4 +922,62 @@ fun DailyAverageCard(
             )
         }
     }
+}
+@Composable
+fun AnimatedCounter(
+    targetValue: Double,
+    currencySymbol: String = "$",
+    modifier: Modifier = Modifier,
+    style: androidx.compose.ui.text.TextStyle = MaterialTheme.typography.headlineLarge,
+    color: Color = NeonColors.TextPrimary,
+    fontWeight: FontWeight = FontWeight.Bold
+) {
+    val animatedValue = remember { Animatable(0f) }
+
+    LaunchedEffect(targetValue) {
+        animatedValue.animateTo(
+            targetValue = targetValue.toFloat(),
+            animationSpec = spring(
+                dampingRatio = Spring.DampingRatioLowBouncy,
+                stiffness = Spring.StiffnessLow
+            )
+        )
+    }
+
+    Text(
+        text = currencySymbol + animatedValue.value.toInt().toString(), // Simple int formatting for now
+        color = color,
+        style = style,
+        fontWeight = fontWeight,
+        modifier = modifier
+    )
+}
+
+enum class ButtonState { Pressed, Idle }
+
+fun Modifier.bounceClick() = composed {
+    var buttonState by remember { mutableStateOf(ButtonState.Idle) }
+    val scale by animateFloatAsState(if (buttonState == ButtonState.Pressed) 0.90f else 1f)
+
+    this
+        .graphicsLayer {
+            scaleX = scale
+            scaleY = scale
+        }
+        .clickable(
+            interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() },
+            indication = null,
+            onClick = {  }
+        )
+        .pointerInput(buttonState) {
+            awaitPointerEventScope {
+                buttonState = if (buttonState == ButtonState.Pressed) {
+                    waitForUpOrCancellation()
+                    ButtonState.Idle
+                } else {
+                    awaitFirstDown(false)
+                    ButtonState.Pressed
+                }
+            }
+        }
 }
