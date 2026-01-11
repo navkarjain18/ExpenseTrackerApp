@@ -10,11 +10,19 @@ import org.example.expenses.presentation.screens.home.HomeViewModel
 import org.example.expenses.presentation.screens.add_transaction.AddTransactionViewModel
 import org.example.expenses.presentation.screens.analytics.AnalyticsViewModel
 import org.example.expenses.presentation.screens.list.TransactionListViewModel
+import androidx.sqlite.driver.bundled.BundledSQLiteDriver
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
 
 expect val platformModule: Module
 
 val sharedModule = module {
-    single<AppDatabase> { get<androidx.room.RoomDatabase.Builder<AppDatabase>>().build() }
+    single<AppDatabase> { 
+        get<androidx.room.RoomDatabase.Builder<AppDatabase>>()
+            .setDriver(BundledSQLiteDriver())
+            .setQueryCoroutineContext(Dispatchers.IO)
+            .build() 
+    }
     single { get<AppDatabase>().transactionDao() }
     single { get<AppDatabase>().settingsDao() }
     single<TransactionRepository> { TransactionRepositoryImpl(get()) }

@@ -24,13 +24,13 @@ fun App() {
                 val navController = rememberNavController()
                 NavHost(
                     navController = navController, 
-                    startDestination = "main_graph",
+                    startDestination = Route.MainGraph,
                     enterTransition = { slideInHorizontally { it } + fadeIn() },
                     exitTransition = { slideOutHorizontally { -it } + fadeOut() },
                     popEnterTransition = { slideInHorizontally { -it } + fadeIn() },
                     popExitTransition = { slideOutHorizontally { it } + fadeOut() }
                 ) {
-                    composable("main_graph") {
+                    composable<Route.MainGraph> {
                         org.example.expenses.presentation.screens.main.MainScreen(rootNavController = navController)
                     }
 

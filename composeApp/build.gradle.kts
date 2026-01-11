@@ -1,4 +1,3 @@
-import org.jetbrains.compose.desktop.application.dsl.TargetFormat
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
@@ -43,6 +42,7 @@ kotlin {
             implementation(compose.components.uiToolingPreview)
             implementation(libs.androidx.lifecycle.viewmodelCompose)
             implementation(libs.androidx.lifecycle.runtimeCompose)
+            implementation(compose.materialIconsExtended)
             
             // Koin
             implementation(libs.koin.core)
@@ -68,8 +68,8 @@ kotlin {
 
 android {
     namespace = "org.example.expenses"
-    compileSdk = libs.versions.android.compileSdk.get().toInt()
-    
+    compileSdk = 36
+
     defaultConfig {
         applicationId = "org.example.expenses"
         minSdk = libs.versions.android.minSdk.get().toInt()
@@ -102,5 +102,11 @@ dependencies {
     add("kspAndroid", libs.room.compiler)
     add("kspIosArm64", libs.room.compiler)
     add("kspIosSimulatorArm64", libs.room.compiler)
+}
+
+configurations.all {
+    resolutionStrategy {
+        force("org.jetbrains.kotlinx:kotlinx-datetime:0.6.1")
+    }
 }
 

@@ -52,6 +52,15 @@ fun AddTransactionScreen(
     var showDeleteDialog by remember { mutableStateOf(false) }
     var showSuccessDialog by remember { mutableStateOf(false) }
 
+    var hasNavigatedBack by remember { mutableStateOf(false) }
+
+    fun safeNavigateBack() {
+        if (!hasNavigatedBack) {
+            hasNavigatedBack = true
+            onNavigateBack()
+        }
+    }
+
     LaunchedEffect(transactionId) {
         if (transactionId != null) {
             viewModel.loadTransaction(transactionId)
@@ -62,6 +71,7 @@ fun AddTransactionScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
+                .padding(bottom = 16.dp) // Safety padding
         ) {
             LazyColumn(
                 modifier = Modifier
@@ -71,7 +81,7 @@ fun AddTransactionScreen(
                 item {
                     org.example.expenses.presentation.components.NeonScreenHeader(
                         title = if (transactionId != null) "Edit Transaction" else "Add Transaction",
-                        onBackClick = onNavigateBack,
+                        onBackClick = { safeNavigateBack() },
                         actionIcon = if (transactionId != null) Icons.Default.Delete else null,
                         onActionClick = if (transactionId != null) { { showDeleteDialog = true } } else null,
                         modifier = Modifier.padding(horizontal = 8.dp) // Header already has some padding
@@ -120,7 +130,6 @@ fun AddTransactionScreen(
                     onClick = {
                         viewModel.saveTransaction()
                         showSuccessDialog = true
-                        // onNavigateBack() // now handled by dialog dismiss
                     }
                 )
             }
@@ -129,7 +138,7 @@ fun AddTransactionScreen(
                 NeonDeleteDialog(
                     onConfirm = {
                         showDeleteDialog = false
-                        viewModel.deleteTransaction { onNavigateBack() }
+                        viewModel.deleteTransaction { safeNavigateBack() }
                     },
                     onDismiss = { showDeleteDialog = false }
                 )
@@ -139,7 +148,7 @@ fun AddTransactionScreen(
                org.example.expenses.presentation.components.NeonSuccessOverlay(
                    onDismiss = {
                        showSuccessDialog = false
-                       onNavigateBack()
+                       safeNavigateBack()
                    }
                )
             }
