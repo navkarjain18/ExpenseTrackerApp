@@ -87,7 +87,7 @@ fun BudgetCard(
                     style = MaterialTheme.typography.bodyMedium
                 )
                 Icon(
-                    imageVector = Icons.Default.Warning, // Delete/Edit
+                    imageVector = Icons.Default.Warning,
                     contentDescription = "Edit",
                     tint = NeonColors.TextSecondary,
                     modifier = Modifier.size(16.dp)
@@ -101,7 +101,7 @@ fun BudgetCard(
                 fontWeight = FontWeight.Bold
             )
 
-            // Progress Bar
+
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -163,7 +163,7 @@ fun DailyAverageCard(
                 fontWeight = FontWeight.Bold
             )
 
-            // Visual Line
+
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -188,7 +188,7 @@ fun DailyAverageCard(
 @Composable
 fun NeonTransactionItem(
     transaction: Transaction,
-    currencySymbol: String = "$", // Default fallback
+    currencySymbol: String = "$",
     onEditClick: () -> Unit = {},
     backgroundColor: Color = NeonColors.SurfaceGlass,
     modifier: Modifier = Modifier
@@ -196,9 +196,9 @@ fun NeonTransactionItem(
     val isExpense = transaction.type == TransactionType.EXPENSE
     val color = if (isExpense) NeonColors.NeonPink else NeonColors.NeonGreen
 
-    // Resolve Category Icon
+
     val categoryIcon = DefaultCategory.entries.find { it.label == transaction.categoryName }?.icon
-        ?: if (isExpense) Icons.Default.Info else Icons.Default.Add // Fallback
+        ?: if (isExpense) Icons.Default.Info else Icons.Default.Add
 
     GlassCard(modifier = modifier, cornerRadius = 16.dp, containerColor = backgroundColor) {
         Row(
@@ -209,9 +209,9 @@ fun NeonTransactionItem(
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(16.dp),
-                modifier = Modifier.weight(1f) // Take available space
+                modifier = Modifier.weight(1f)
             ) {
-                // Glow Icon Box
+
                 Box(
                     modifier = Modifier
                         .size(48.dp)
@@ -265,7 +265,7 @@ fun NeonTransactionItem(
             ) {
                 val formattedAmount = try {
                     val amount = transaction.amount.toDouble()
-                    // Simple manual rounding for KMP if String.format isn't available
+
                     val rounded = (amount * 100).toLong() / 100.0
                     rounded.toString()
                 } catch (e: Exception) {
@@ -281,7 +281,7 @@ fun NeonTransactionItem(
                     overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                 )
 
-                // Edit Icon Button
+
                 IconButton(
                     onClick = onEditClick,
                     modifier = Modifier.size(32.dp)

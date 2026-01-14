@@ -2,7 +2,7 @@ package org.example.expenses.domain.usecase
 
 import kotlinx.coroutines.flow.Flow
 import org.example.expenses.domain.model.Transaction
-import org.example.expenses.domain.repository.CategorySpending
+import org.example.expenses.domain.model.CategorySpending
 import org.example.expenses.domain.repository.TransactionRepository
 
 /**

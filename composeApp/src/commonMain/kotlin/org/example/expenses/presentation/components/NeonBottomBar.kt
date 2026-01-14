@@ -59,10 +59,10 @@ fun NeonBottomBar(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .height(180.dp), // Increased height for the curve
+            .height(180.dp),
         contentAlignment = Alignment.BottomCenter
     ) {
-        // Custom Curved Background
+
         Canvas(
             modifier = Modifier
                 .fillMaxWidth()
@@ -70,22 +70,22 @@ fun NeonBottomBar(
                 .align(Alignment.BottomCenter)
         ) {
             val path = Path().apply {
-                // Dimensions
+
                 val fabSize = 76.dp.toPx()
                 val fabRadius = fabSize / 2
-                val gap = 2.dp.toPx() // EXACT 2dp gap requested
+                val gap = 2.dp.toPx()
 
                 val holeRadius = fabRadius + gap
-                val shoulderRadius = 12.dp.toPx() // Smooth transition radius
+                val shoulderRadius = 12.dp.toPx()
 
                 val holeCenterY =
-                    12.dp.toPx() // Corresponds to FAB center at offset -30dp (12dp from top)
+                    12.dp.toPx()
 
-                // Tangent Math: Find the horizontal distance for the shoulder circle center
-                // We have a Triangle formed by: ShoulderCenter, HoleCenter, and (ShoulderCenter projected on Y)
-                // Hypotenuse = holeRadius + shoulderRadius
-                // Height diff = |shoulderCenterY - holeCenterY|. ShoulderCenterY is just shoulderRadius (since tangent to y=0)
-                // Base = x distance
+
+
+
+
+
 
                 val yDiff = shoulderRadius - holeCenterY
                 val hypotenuse = holeRadius + shoulderRadius
@@ -95,17 +95,17 @@ fun NeonBottomBar(
 
                 moveTo(0f, 0f)
 
-                // 1. Line to start of Left Shoulder
+
                 lineTo(center - xDist, 0f)
 
                 val totalWidthHalved = holeRadius + shoulderRadius
 
                 lineTo(center - totalWidthHalved, 0f)
 
-                // Left Shoulder
+
                 arcTo(
                     rect = androidx.compose.ui.geometry.Rect(
-                        left = center - totalWidthHalved - shoulderRadius, // Wait, if we arrive at center-totalWidthHalved, that IS the top tangent point.
+                        left = center - totalWidthHalved - shoulderRadius,
                         top = 0f,
                         right = center - totalWidthHalved + shoulderRadius,
                         bottom = shoulderRadius * 2
@@ -115,7 +115,7 @@ fun NeonBottomBar(
                     forceMoveTo = false
                 )
 
-                // Hole Arc (Concave)
+
                 arcTo(
                     rect = androidx.compose.ui.geometry.Rect(
                         left = center - holeRadius,
@@ -124,11 +124,11 @@ fun NeonBottomBar(
                         bottom = holeCenterY + holeRadius
                     ),
                     startAngleDegrees = 180f,
-                    sweepAngleDegrees = -180f, // Counter-clockwise for the "Cup"
+                    sweepAngleDegrees = -180f,
                     forceMoveTo = false
                 )
 
-                // Right Shoulder (Convex)
+
                 arcTo(
                     rect = androidx.compose.ui.geometry.Rect(
                         left = center + totalWidthHalved - shoulderRadius,
@@ -147,18 +147,18 @@ fun NeonBottomBar(
                 close()
             }
 
-            // Draw Glass Background...
+
             drawPath(
                 path = path,
                 brush = Brush.verticalGradient(
                     colors = listOf(
-                        Color(0xFF0F172A).copy(alpha = 0.98f), // Deep Midnight
-                        Color(0xFF020617).copy(alpha = 0.98f)  // Almost Black
+                        Color(0xFF0F172A).copy(alpha = 0.98f),
+                        Color(0xFF020617).copy(alpha = 0.98f)
                     )
                 )
             )
 
-            // Draw Gradient Border...
+
             drawPath(
                 path = path,
                 brush = Brush.horizontalGradient(
@@ -171,7 +171,7 @@ fun NeonBottomBar(
             )
         }
 
-        // Icons Row...
+
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -181,15 +181,15 @@ fun NeonBottomBar(
             horizontalArrangement = Arrangement.SpaceEvenly,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // Left Group
 
-            // Home
+
+
             val homeSelected = currentRoute?.contains("Home") == true
             val homeTint by animateColorAsState(if (homeSelected) NeonColors.NeonCyan else NeonColors.TextSecondary)
             val homeScale by animateFloatAsState(if (homeSelected) 1.2f else 1f)
             
             IconButton(onClick = {
-                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove) // Light impact
+                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                 onNavigateHome()
             }) {
                 Icon(
@@ -201,7 +201,7 @@ fun NeonBottomBar(
             }
 
 
-            // Wallet
+
             val walletSelected = currentRoute?.contains("TransactionList") == true
             val walletTint by animateColorAsState(if (walletSelected) NeonColors.NeonCyan else NeonColors.TextSecondary)
             val walletScale by animateFloatAsState(if (walletSelected) 1.2f else 1f)
@@ -221,8 +221,8 @@ fun NeonBottomBar(
 
             Spacer(modifier = Modifier.width(80.dp))
 
-            // Right Group
-            // Analytics
+
+
             val analyticsSelected = currentRoute?.contains("Analytics") == true
             val analyticsTint by animateColorAsState(if (analyticsSelected) NeonColors.NeonCyan else NeonColors.TextSecondary)
             val analyticsScale by animateFloatAsState(if (analyticsSelected) 1.2f else 1f)
@@ -239,7 +239,7 @@ fun NeonBottomBar(
                 )
             }
 
-            // Settings
+
             val settingsSelected = currentRoute?.contains("Settings") == true
             val settingsTint by animateColorAsState(if (settingsSelected) NeonColors.NeonCyan else NeonColors.TextSecondary)
             val settingsScale by animateFloatAsState(if (settingsSelected) 1.2f else 1f)
@@ -258,7 +258,7 @@ fun NeonBottomBar(
 
         }
 
-        // Central Glowing FAB - Clean & Borderless
+
         Box(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
@@ -272,12 +272,12 @@ fun NeonBottomBar(
                 )
                 .bounceClick()
                 .clickable(onClick = {
-                    haptic.performHapticFeedback(HapticFeedbackType.LongPress) // Medium/Heavier impact
+                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                     onNavigateAdd()
                 }),
             contentAlignment = Alignment.Center
         ) {
-            // No Borders, just clean gradient + subtle inner light
+
             Box(
                 modifier = Modifier
                     .fillMaxSize()

@@ -7,7 +7,7 @@ import org.example.expenses.data.local.dao.TransactionDao
 import org.example.expenses.data.local.entity.TransactionEntity
 import org.example.expenses.domain.model.Transaction
 import org.example.expenses.domain.model.TransactionType
-import org.example.expenses.domain.repository.CategorySpending
+import org.example.expenses.domain.model.CategorySpending
 import org.example.expenses.domain.repository.TransactionRepository
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime

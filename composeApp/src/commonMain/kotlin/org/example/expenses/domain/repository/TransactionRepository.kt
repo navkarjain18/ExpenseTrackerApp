@@ -3,6 +3,8 @@ package org.example.expenses.domain.repository
 import kotlinx.coroutines.flow.Flow
 import org.example.expenses.domain.model.Transaction
 import org.example.expenses.domain.model.TransactionType
+import org.example.expenses.domain.model.CategorySpending
+import org.example.expenses.domain.model.DailySpending
 
 interface TransactionRepository {
     fun getAllTransactions(): Flow<List<Transaction>>
@@ -15,12 +17,8 @@ interface TransactionRepository {
     fun getTotalIncome(): Flow<Double>
     fun getSpendingByCategory(): Flow<List<CategorySpending>>
     fun getSpendingByCategory(startDate: Long, endDate: Long): Flow<List<CategorySpending>>
-    fun getDailySpending(startDate: Long, endDate: Long): Flow<List<org.example.expenses.domain.model.DailySpending>>
+    fun getDailySpending(startDate: Long, endDate: Long): Flow<List<DailySpending>>
     suspend fun seedSampleData()
     suspend fun deleteAllTransactions()
 }
 
-data class CategorySpending(
-    val categoryName: String,
-    val total: Double
-)

@@ -112,7 +112,7 @@ private fun SwipeableTransactionItem(
             if (it == SwipeToDismissBoxValue.EndToStart) {
                 haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                 onDeleteRequest()
-                false // Don't dismiss immediately, wait for dialog
+                false
             } else {
                 false
             }
@@ -122,13 +122,13 @@ private fun SwipeableTransactionItem(
     SwipeToDismissBox(
         state = dismissState,
         backgroundContent = {
-            // Transparent background as requested
+
             Box(
                 modifier = Modifier.fillMaxSize()
             )
         },
     ) {
-        // Calculate color based on swipe state
+
         val dismissDirection = dismissState.dismissDirection
         val itemColor = if (dismissDirection == SwipeToDismissBoxValue.EndToStart)
             Color.Red.copy(alpha = 0.5f)

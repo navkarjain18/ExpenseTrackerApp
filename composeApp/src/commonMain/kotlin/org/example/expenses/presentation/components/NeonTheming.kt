@@ -28,7 +28,7 @@ import org.example.expenses.presentation.theme.NeonColors
 @Composable
 fun NeonBackground(content: @Composable () -> Unit) {
     Box(modifier = Modifier.fillMaxSize().background(NeonColors.Background)) {
-        // Abstract Glow 1
+
         Canvas(modifier = Modifier.fillMaxSize()) {
             val centerOffset =
                 androidx.compose.ui.geometry.Offset(size.width * 0.8f, size.height * 0.1f)
@@ -42,7 +42,7 @@ fun NeonBackground(content: @Composable () -> Unit) {
                 radius = size.width * 0.8f
             )
         }
-        // Abstract Glow 2
+
         Canvas(modifier = Modifier.fillMaxSize()) {
             val centerOffset = androidx.compose.ui.geometry.Offset(0f, size.height * 0.9f)
             drawCircle(

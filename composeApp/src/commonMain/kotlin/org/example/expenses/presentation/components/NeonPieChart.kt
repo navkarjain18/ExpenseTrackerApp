@@ -24,7 +24,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import org.example.expenses.domain.repository.CategorySpending
+import org.example.expenses.domain.model.CategorySpending
 import org.example.expenses.presentation.theme.NeonColors
 import org.example.expenses.presentation.util.formatCurrency
 
@@ -39,22 +39,22 @@ fun NeonPieChart(
 ) {
     if (total == 0.0) return
 
-    // Predefined Neon Palette
+
     val colors = listOf(
         NeonColors.NeonCyan,
         NeonColors.NeonPurple,
         NeonColors.NeonPink,
         NeonColors.NeonBlue,
-        Color(0xFF00FF9D), // Neon Green
-        Color(0xFFFFD700), // Neon Gold
-        Color(0xFFFF4500)  // Neon Orange
+        Color(0xFF00FF9D),
+        Color(0xFFFFD700),
+        Color(0xFFFF4500)
     )
 
     Row(
         modifier = modifier,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        // The Chart
+
         Box(
             modifier = Modifier.size(chartSize),
             contentAlignment = Alignment.Center
@@ -77,7 +77,7 @@ fun NeonPieChart(
                     startAngle += sweepAngle
                 }
             }
-            // Center Text
+
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(
                     text = "Total",
@@ -95,7 +95,7 @@ fun NeonPieChart(
 
         Spacer(modifier = Modifier.width(24.dp))
 
-        // Legend
+
         Column(modifier = Modifier.weight(1f)) {
             data.forEachIndexed { index, item ->
                 val color = colors[index % colors.size]

@@ -29,6 +29,8 @@ import org.example.expenses.presentation.components.CategoryPicker
 import org.example.expenses.presentation.components.GlassCard
 import org.example.expenses.presentation.components.NeonBackground
 import org.example.expenses.presentation.components.NeonDeleteDialog
+import org.example.expenses.presentation.components.NeonScreenHeader
+import org.example.expenses.presentation.components.NeonSuccessOverlay
 import org.example.expenses.presentation.theme.NeonColors
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.annotation.KoinExperimentalAPI
@@ -79,7 +81,7 @@ fun AddTransactionScreen(
                 verticalArrangement = Arrangement.spacedBy(32.dp)
             ) {
                 item {
-                    org.example.expenses.presentation.components.NeonScreenHeader(
+                    NeonScreenHeader(
                         title = if (transactionId != null) "Edit Transaction" else "Add Transaction",
                         onBackClick = { safeNavigateBack() },
                         actionIcon = if (transactionId != null) Icons.Default.Delete else null,
@@ -145,7 +147,7 @@ fun AddTransactionScreen(
             }
 
             if (showSuccessDialog) {
-               org.example.expenses.presentation.components.NeonSuccessOverlay(
+               NeonSuccessOverlay(
                    onDismiss = {
                        showSuccessDialog = false
                        safeNavigateBack()

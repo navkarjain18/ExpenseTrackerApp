@@ -51,8 +51,7 @@ fun NeonBarChart(
 
         data.forEachIndexed { index, item ->
             val amount = item.amount
-            // Calculate bar height relative to maxAmount
-            // Leave space for text at bottom (e.g. 20dp)
+
             val textHeight = 20.dp.toPx()
             val chartHeight = height - textHeight
             
@@ -60,7 +59,7 @@ fun NeonBarChart(
             val xOffset = index * (barWidth + barSpacing)
             val yOffset = chartHeight - barHeight
 
-            // Draw Bar
+
             drawRoundRect(
                 brush = Brush.verticalGradient(
                     colors = listOf(barColor, barColor.copy(alpha = 0.5f))
@@ -70,7 +69,7 @@ fun NeonBarChart(
                 cornerRadius = CornerRadius(4.dp.toPx())
             )
 
-            // Draw Label (Day number)
+
             val dayText = item.date.dayOfMonth.toString()
             val textLayoutResult = textMeasurer.measure(
                 text = dayText,
@@ -81,12 +80,12 @@ fun NeonBarChart(
                 )
             )
             
-            // Center text below bar
+
             val textX = xOffset + (barWidth - textLayoutResult.size.width) / 2
             val textY = chartHeight + 4.dp.toPx()
 
-            // Only draw text if bars are wide enough or skip some?
-            // tailored for < 15 items usually, or simple skip logic
+
+
             if (data.size <= 15 || index % 2 == 0) {
                  drawText(
                     textLayoutResult = textLayoutResult,

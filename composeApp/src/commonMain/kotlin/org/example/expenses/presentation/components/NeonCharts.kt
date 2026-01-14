@@ -28,7 +28,7 @@ import org.example.expenses.presentation.theme.NeonColors
 
 @Composable
 fun NeonCircularChart(
-    progress: Float, // 0.0 to 1.0
+    progress: Float,
     modifier: Modifier = Modifier,
     chartSize: Dp = 180.dp,
     centerText: String = "",
@@ -48,7 +48,7 @@ fun NeonCircularChart(
     ) {
         Canvas(modifier = Modifier.fillMaxSize()) {
             val strokeWidth = 24.dp.toPx()
-            val canvasSize = size // This is now DrawScope.size
+            val canvasSize = size
             val diameter = minOf(canvasSize.width, canvasSize.height) - strokeWidth
             val rect = androidx.compose.ui.geometry.Rect(
                 offset = androidx.compose.ui.geometry.Offset(
@@ -58,7 +58,7 @@ fun NeonCircularChart(
                 size = androidx.compose.ui.geometry.Size(diameter, diameter)
             )
 
-            // Background Ring
+
             drawArc(
                 color = NeonColors.SurfaceGlass,
                 startAngle = 0f,
@@ -69,7 +69,7 @@ fun NeonCircularChart(
                 style = Stroke(width = strokeWidth, cap = StrokeCap.Round)
             )
 
-            // Progress Arc
+
             drawArc(
                 brush = Brush.sweepGradient(
                     colors = listOf(NeonColors.NeonCyan, NeonColors.NeonPurple, NeonColors.NeonCyan)
@@ -123,7 +123,7 @@ fun AnimatedCounter(
     }
 
     Text(
-        text = currencySymbol + animatedValue.value.toInt().toString(), // Simple int formatting for now
+        text = currencySymbol + animatedValue.value.toInt().toString(),
         color = color,
         style = style,
         fontWeight = fontWeight,

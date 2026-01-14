@@ -15,6 +15,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import org.example.expenses.presentation.components.NeonBackground
+import org.example.expenses.presentation.screens.main.MainScreen
 
 @Composable
 fun App() {
@@ -31,7 +32,7 @@ fun App() {
                     popExitTransition = { slideOutHorizontally { it } + fadeOut() }
                 ) {
                     composable<Route.MainGraph> {
-                        org.example.expenses.presentation.screens.main.MainScreen(rootNavController = navController)
+                        MainScreen(rootNavController = navController)
                     }
 
                     composable<Route.AddTransaction> { backStackEntry ->

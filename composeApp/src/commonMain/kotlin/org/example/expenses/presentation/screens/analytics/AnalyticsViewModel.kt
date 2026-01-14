@@ -6,7 +6,7 @@ import kotlinx.datetime.atStartOfDayIn
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
-import org.example.expenses.domain.repository.CategorySpending
+import org.example.expenses.domain.model.CategorySpending
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.flatMapLatest

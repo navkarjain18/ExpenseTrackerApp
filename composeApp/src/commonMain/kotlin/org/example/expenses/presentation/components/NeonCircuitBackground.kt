@@ -17,7 +17,7 @@ import org.example.expenses.presentation.theme.NeonColors
 @Composable
 fun NeonCircuitBackground(content: @Composable () -> Unit) {
     Box(modifier = Modifier.fillMaxSize()) {
-        // Circuit Patterns (Canvas)
+
         Canvas(modifier = Modifier.fillMaxSize()) {
             val strokeWidth = 1.5f
             val circuitColor = NeonColors.NeonCyan.copy(alpha = 0.08f)
@@ -25,11 +25,11 @@ fun NeonCircuitBackground(content: @Composable () -> Unit) {
 
             val path = Path()
 
-            // Draw some "circuit lines"
+
             val width = size.width
             val height = size.height
 
-            // Line 1: Top Left to Center
+
             drawLine(
                 color = circuitColor,
                 start = Offset(width * 0.1f, 0f),
@@ -48,7 +48,7 @@ fun NeonCircuitBackground(content: @Composable () -> Unit) {
                 center = Offset(width * 0.3f, height * 0.3f)
             )
 
-            // Line 2: Bottom Right Pattern
+
             drawLine(
                 color = circuitColor,
                 start = Offset(width * 0.8f, height),
@@ -67,7 +67,7 @@ fun NeonCircuitBackground(content: @Composable () -> Unit) {
                 center = Offset(width * 0.6f, height * 0.7f)
             )
 
-            // Abstract Large Glows (Radial)
+
             drawCircle(
                 brush = Brush.radialGradient(
                     colors = listOf(NeonColors.NeonPurple.copy(alpha = 0.15f), Color.Transparent),

@@ -64,7 +64,6 @@ class SettingsViewModel(
     fun onCurrencyChange(symbol: String) {
         viewModelScope.launch {
             manageCurrencyUseCase.setCurrency(symbol)
-            // State updates via Flow
         }
     }
 

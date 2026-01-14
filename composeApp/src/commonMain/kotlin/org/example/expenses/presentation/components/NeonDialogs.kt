@@ -80,7 +80,7 @@ fun NeonSuccessOverlay(
         onDismiss()
     }
 
-    // Full Screen Overlay via Popup
+
     Popup(
         alignment = Alignment.Center,
         properties = PopupProperties(focusable = true)
@@ -88,8 +88,8 @@ fun NeonSuccessOverlay(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(Color.Black.copy(alpha = 0.8f)) // Deep Dim, scrim effect
-                .clickable(enabled = false) {}, // Block touches
+                .background(Color.Black.copy(alpha = 0.8f))
+                .clickable(enabled = false) {},
             contentAlignment = Alignment.Center
         ) {
             val scale = remember { Animatable(0.5f) }
@@ -108,22 +108,22 @@ fun NeonSuccessOverlay(
                 alpha.animateTo(1f, tween(300))
             }
 
-            // Glow effect (Matched Shape)
+
             Box(
                  modifier = Modifier
-                    .size(230.dp) // Match shape better
+                    .size(230.dp)
                     .graphicsLayer {
-                        this.alpha = alpha.value * 0.5f // Softer glow
+                        this.alpha = alpha.value * 0.5f
                         scaleX = scale.value
                         scaleY = scale.value
                     }
-                    .clip(RoundedCornerShape(32.dp)) // Match Card Shape!
+                    .clip(RoundedCornerShape(32.dp))
                     .background(NeonColors.NeonGreen)
-                    // We'll blur this if possible, or just let it be a sharp rim since distinct blur API is tricky across platforms without libs.
-                    // Reverting to simple expanded box with low alpha as "Glow"
+
+
             )
 
-            // Solid Card (Themed Gradient)
+
             Box(
                 modifier = Modifier
                     .size(220.dp)
@@ -154,7 +154,7 @@ fun NeonSuccessOverlay(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(24.dp)
                 ) {
-                    // Animated Check Circle
+
                     val checkProgress = remember { Animatable(0f) }
                     LaunchedEffect(Unit) {
                         delay(100)
@@ -166,12 +166,12 @@ fun NeonSuccessOverlay(
                             .size(80.dp)
                             .scale(checkProgress.value)
                             .clip(CircleShape)
-                            .background(NeonColors.NeonGreen), // Solid Green Circle
+                            .background(NeonColors.NeonGreen),
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
-                             // We can use a simple check icon for solid look, or draw one.
-                             // Let's draw a white check for high contrast.
+
+
                             imageVector = Icons.Default.Check,
                             contentDescription = null,
                             tint = Color.Black,

@@ -30,8 +30,8 @@ fun NeonTrendChart(
     val maxDataValue = remember(data) { data.maxOrNull() ?: 0.0 }
     val minDataValue = remember(data) { data.minOrNull() ?: 0.0 }
     
-    // Normalize data to 0..1 range (inverted for Y axis, 1 = top)
-    // Actually canvas Y=0 is top. So max value should act as Y=0 or with padding.
+
+
 
     Canvas(modifier = modifier) {
         val width = size.width
@@ -40,11 +40,11 @@ fun NeonTrendChart(
 
         val path = Path()
         
-        // Calculate X step
+
         val stepX = if (data.size > 1) width / (data.size - 1) else width
         
-        // Range for normalization
-        val range = (maxDataValue - minDataValue).coerceAtLeast(1.0) // Avoid divide by zero
+
+        val range = (maxDataValue - minDataValue).coerceAtLeast(1.0)
         
         data.forEachIndexed { index, value ->
             val x = index * stepX
@@ -54,7 +54,7 @@ fun NeonTrendChart(
             if (index == 0) {
                 path.moveTo(x, y)
             } else {
-                // Smooth curve (Cubic Bezier)
+
                 val prevX = (index - 1) * stepX
                 val prevValue = data[index - 1]
                 val prevNormalized = (prevValue - minDataValue) / range
@@ -69,7 +69,7 @@ fun NeonTrendChart(
             }
         }
         
-        // Draw Fill Path
+
         val fillPath = Path()
         fillPath.addPath(path)
         fillPath.lineTo(width, height)
@@ -85,7 +85,7 @@ fun NeonTrendChart(
             )
         )
 
-        // Draw Line Path
+
         drawPath(
             path = path,
             color = lineColor,
